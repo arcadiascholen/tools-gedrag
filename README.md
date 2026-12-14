@@ -21,7 +21,7 @@ De CI in `.github/workflows/checks.yml` installeert schoon, controleert types, v
 
 ## Automatisch online
 
-Het ingestelde GitHub Pages-adres is [arcadiascholen.github.io/tools-gedrag](https://arcadiascholen.github.io/tools-gedrag/). De eerste live publicatie en controle van deze link volgen na samenvoegen naar `main`.
+De app staat op [arcadiascholen.github.io/tools-gedrag](https://arcadiascholen.github.io/tools-gedrag/). De eerste automatische publicatie is op 14 december 2026 geverifieerd: HTTP 200 en geslaagde Chromium-controles op breed en smal scherm, inclusief logo's, lettertypes, navigatie en herladen zonder browser- of assetfouten.
 
 Elke push naar `main` publiceert automatisch nadat alle controles slagen. Pull requests voeren alleen controles uit en publiceren niets. De workflow kan ook handmatig via GitHub Actions worden gestart op `main`. GitHub Pages gebruikt GitHub Actions als bron en de omgeving `github-pages`; alleen de publicatiestap krijgt Pages-schrijfrechten en een deploymenttoken.
 
