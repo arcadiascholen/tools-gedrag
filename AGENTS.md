@@ -56,4 +56,7 @@ De projectinstellingen staan in `.codex/config.toml`; uitleg en beperkingen in `
 ### Publicatie en commando's
 
 - Publiceer de basisversie op GitHub Pages via een workflow bij elke push naar `main`; automatische controles lopen bij pull requests. GitHub Pages voert de latere AI-serverfunctie niet uit: de hosting daarvan wordt apart gekozen.
-- Er is nog geen framework aangemaakt en er zijn geen applicatiecommando's geverifieerd. Leg bij het basisissue pas de werkelijk aangemaakte en uitgevoerde ontwikkel-, build- en testcommando's vast in dit bestand en de README. Bedenk nu geen commando's en voeg hier geen testscenario's toe; die horen bij de issues.
+- De app gebruikt React, Vite en TypeScript met Node.js 24 en npm; `package-lock.json` legt de afhankelijkheden vast.
+- Installatie: `npm ci`. Ontwikkelen: `npm run dev`. Typecontrole: `npm run typecheck`. Componenttests zonder watchmodus: `npm test`. Browser installeren: `npx playwright install chromium`. Echte app controleren: `npm run test:e2e` (start zelf Vite). Productiebuild: `npm run build`. Gebouwde app bekijken: `npm run preview`.
+- Vitest met React Testing Library staat in `src/`; Playwright staat in `tests/`. `.github/workflows/checks.yml` voert de controles uit bij pull requests en pushes naar `main`.
+- De startpagina importeert beide Arcadia-logo's en Figtree uit lokale bestanden zodat Vite die in de build opneemt.

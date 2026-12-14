@@ -1,4 +1,27 @@
-# Mijn eerste echte project
+# Gedragapp
+
+Een Nederlandstalige webapp voor concrete, respectvolle en ontwikkelingsgerichte rapportcommentaren over gedrag. De eerste basis toont de werkwijze in vier stappen; de interactieve wizard volgt later. De app bewaart geen gegevens en doet geen AI-aanroepen.
+
+## Lokaal werken aan de app
+
+Gebruik Node.js 24 en npm. De app gebruikt React, Vite en TypeScript. Installeer de vastgelegde afhankelijkheden met `npm ci` en start met `npm run dev`. Open het lokale adres dat Vite toont. Stop met Ctrl+C.
+
+| Commando | Doel |
+|---|---|
+| `npm ci` | Schone installatie volgens `package-lock.json`. |
+| `npm run dev` | Lokale ontwikkelserver. |
+| `npm run typecheck` | TypeScript controleren. |
+| `npm test` | Vitest en React Testing Library, zonder watchmodus. |
+| `npx playwright install chromium` | Eenmalig de testbrowser installeren. |
+| `npm run test:e2e` | Echte app controleren op breed en smal scherm; start zelf de ontwikkelserver. |
+| `npm run build` | Productiebestanden maken in `dist/`. |
+| `npm run preview` | De gebouwde app lokaal bekijken. |
+
+De CI in `.github/workflows/checks.yml` installeert schoon, controleert types, voert beide testsoorten uit en bouwt de app bij pull requests en pushes naar `main`. Publiceren wordt apart ingericht. Logo's en Figtree-lettertypes worden lokaal in de build opgenomen; de startpagina heeft geen externe fontdienst nodig.
+
+`src/App.tsx` bevat de startpagina; `src/styles.css` vult de bestaande Arcadia-tokens en componentstijlen aan. `src/App.test.tsx` en `tests/startpagina.spec.ts` bevatten de controles. De oorspronkelijke templatehandleiding hieronder blijft behouden.
+
+## Oorspronkelijke projecttemplate
 
 Dit is een startpunt voor een eigen app of website die je met AI bouwt. Je hebt geen programmeerervaring nodig. De AI schrijft de code; deze template zorgt ervoor dat je project een solide basis krijgt en dat je er later zelfstandig mee verder kan.
 
