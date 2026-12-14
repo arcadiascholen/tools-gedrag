@@ -34,7 +34,9 @@ AI volgt direct na de werkende basis en wordt vanaf het begin als vervangbare te
 - AI mag geen gedrag, vooruitgang of voorbeelden toevoegen die de leerkracht niet heeft aangegeven.
 - De inhoudelijke tekstafspraken uit #16 gelden ook voor AI-generatie en evaluatie in #10–#13. Warmer/Directer en Korter/Langer behouden inhoud, nuance en samenhang; een expliciete toonkeuze blijft respectvol en opbouwend. De voorbeeldset bevat positieve, gemengde en uitsluitend werkpuntgerichte inhoud, geen observaties, regeleinden in eigen notities en bewust lege groei.
 - De basisfunctie blijft bruikbaar als AI niet beschikbaar is.
-- AI-aanbieder, model, kosten, gebruikslimieten en hosting van de serverfunctie worden bij deze uitbreiding gekozen. Een API-sleutel hoort uitsluitend op de server, nooit in de browser of repository.
+- Bevestigde AI-keuze voor de persoonlijke proef: OpenAI Responses API met `gpt-6-luna` (Standard), via een Cloudflare Worker op het gratis plan naast GitHub Pages. Karolien beheert en betaalt haar eigen afzonderlijke API-project. De modelkwaliteit moet bij #10 nog met de voorbeeldset worden bevestigd; geen automatische duurdere fallback. Details en gecontroleerde bronnen staan in `docs/ai-keuzes.md`.
+- Budget: maximaal 5 USD per kalendermaand exclusief belastingen/wisselkoers; reserveer 0,001 USD per poging met maximaal 5.000 pogingen per maand en 500 per dag (UTC). Maximaal 2.000 volledige invoertokens en 1.000 betaalde uitvoertokens per poging, 4 gelijktijdige aanvragen, time-out 25 seconden, geen automatische retries. Tarief- of modelwijziging vraagt herberekening. Alleen technische budget- en misbruikmetadata in een Durable Object, nooit feedbackinhoud. Gratis hosting stopt bij quotaoverschrijding, zonder betaalde upgrade.
+- AI-toegang voor een kleine proefgroep met een gedeelde proefcode, kortlevend toegangstoken in paginageheugen en server-side Turnstilecontrole. Geen individuele accounts. De API-sleutel blijft uitsluitend in servergeheimen, nooit in de browser of repository. De lokale generator blijft publiek bruikbaar.
 
 ## Nog niet
 - Accounts, leerlinglijsten, bewaarde commentaren of synchronisatie tussen toestellen.
@@ -48,9 +50,9 @@ Een Nederlandstalige webapp, bereikbaar via een link en bruikbaar op computer, t
 React met Vite en TypeScript. React past bij de interactieve stappen, selecties en tekstbewerkingen. TypeScript helpt fouten in de gegevensstructuur van bouwstenen voorkomen. Bouwstenen en tekstgeneratie blijven gescheiden van de schermen, zodat de latere AI-generator dezelfde invoer kan gebruiken.
 
 ## Opslag
-Bevestigd door Karolien: voorlopig niets bewaren. Invoer, commentaren en herstelversies bestaan alleen in het tijdelijke werkgeheugen van de pagina. Geen opslag in localStorage, sessionStorage, database of URL; na herladen of afsluiten is de invoer weg. Er is geen account nodig.
+Bevestigd door Karolien: invoer, commentaren en herstelversies bestaan alleen in het tijdelijke werkgeheugen van de pagina. Geen opslag van feedbackinhoud in localStorage, sessionStorage, database of URL; na herladen of afsluiten is de invoer weg. Geen individuele accounts. Voor de AI-proef geldt een bevestigde beperkte uitzondering: server-side technische gebruikstellers en kortlevende misbruikmetadata om het kostenplafond te bewaken. Netwerkhashes maximaal 24 uur; periodetellers tot einde tijdvak plus maximaal 24 uur. Geen feedbacktekst, bouwsteenkeuzes of leerlinggegevens in deze opslag.
 
-Geen echte leerlinggegevens, geheimen of API-sleutels in de repository, voorbeelden, issues of publieke site. Bij de AI-uitbreiding worden tekst en observaties tijdelijk naar een server en AI-aanbieder verstuurd; niets bewaren in de app betekent niet automatisch dat een externe aanbieder niets bewaart. De verwerking en bewaartermijnen moeten vóór ingebruikname van AI worden vastgelegd. Geen logging van ingevoerde observaties of commentaren in de app of serverfunctie.
+Geen echte leerlinggegevens, geheimen of API-sleutels in de repository, voorbeelden, issues of publieke site. AI verstuurt noodzakelijke observaties en tekst via Cloudflare naar OpenAI. Gebruik `store: false`, geen inhoudslogs/caches of gesprekshistoriek; dit is geen Zero Data Retention. OpenAI kan inhoud in misbruiklogs doorgaans tot 30 dagen bewaren (met uitzonderingen), naast eventuele tijdelijke promptcaching; API-inhoud wordt standaard niet voor training gebruikt zonder opt-in. Cloudflare/Turnstile verwerken ook technische verbindingsmetadata. Geen EU-only-belofte. Start met fictieve observaties; schoolbrede inzet valt buiten deze persoonlijke proef. Zie `docs/ai-keuzes.md` voor voorwaarden en configuratie.
 
 ## Vormgeving
 Gebruikt het design system in `design-system/`, met Arcadia-kleuren, lettertypes en componenten. Het wireframe bepaalt de flow, de bestaande huisstijl de vormgeving. Een ander design kan later worden gekozen.
@@ -61,11 +63,12 @@ Gebruikt het design system in `design-system/`, met Arcadia-kleuren, lettertypes
 - ‘Voorlopig niets bewaren.’
 
 ## Publicatie
-De basisversie als statische webapp op GitHub Pages, met een workflow die elke merge naar `main` automatisch publiceert. De AI-uitbreiding heeft daarnaast een serverfunctie nodig; GitHub Pages voert die niet uit. De hosting daarvan wordt gekozen bij de AI-uitbreiding, of de volledige app verhuist dan naar één geschikte hostingdienst.
+De webapp blijft op GitHub Pages, met een workflow die elke merge naar `main` automatisch publiceert. De AI-uitbreiding gebruikt een afzonderlijke Cloudflare Worker (gratis plan), Turnstile en een SQLite-gebaseerd Durable Object voor technische limieten. Geen verhuizing of eigen domein voor de proef. Serverdeployment en configuratie worden in #10 gebouwd; AI is nog niet actief.
 
 ## Setupstatus
 - Git, GitHub CLI en Node.js zijn aanwezig; gecontroleerde versies: Git 2.50.1, gh 2.106.1 en Node.js v24.22.3.
 - GitHub-aanmelding werkt. Git gebruikt die aanmelding; de lokale commitidentiteit gebruikt het anonieme GitHub-mailadres.
 - De hoofdbranch is `main`; de werkmap was schoon vóór het toevoegen van dit document.
-- Er is nog geen applicatiecode, installatie of publicatieworkflow aangemaakt. Build- en testcommando's worden pas vastgelegd nadat het framework is aangemaakt.
+- De lokale basisapp en automatische GitHub Pages-publicatie zijn gerealiseerd. Gecontroleerde ontwikkel-, test- en buildcommando's staan in AGENTS.md en README.
+- De AI-keuzes voor de persoonlijke proef zijn bevestigd op 14 december 2026; uitvoering en echte modelevaluatie volgen in #10–#13. Er zijn nog geen AI-resources of betaalde verzoeken geactiveerd.
 - Dit overzicht is bevestigd door Karolien op 14 december 2026.
