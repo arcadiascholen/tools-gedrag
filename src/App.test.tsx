@@ -115,11 +115,11 @@ describe('Feedback invoeren', () => {
   it('actualiseert onbewerkt commentaar en behoudt een bewust leeggemaakte eindtekst', () => {
     start(); fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
-    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten.\n\nBlijf respectvol luisteren en reageren.');
+    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten. Blijf respectvol luisteren en reageren.');
     fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Een eigen groeizin.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
-    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten.\n\nEen eigen groeizin.');
+    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten. Een eigen groeizin.');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
     expect(screen.getByRole('button', { name: 'Kopieer commentaar' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));

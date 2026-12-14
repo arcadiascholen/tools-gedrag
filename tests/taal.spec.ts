@@ -21,7 +21,7 @@ test('toont derde-persoonskeuzes en behoudt jij-vorm en eigen tekst tot in het r
   await page.getByRole('textbox', { name: 'Groeizin' }).fill('Hebt aandacht, en probeer nog is.');
   await page.getByRole('button', { name: 'Volgende', exact: true }).click();
   const report = page.getByRole('textbox', { name: 'Rapportcommentaar' });
-  await expect(report).toHaveValue(`Je bent rustig tijdens de les en neemt nog weinig actief deel.\n\nJe hebt je werk georganiseerd en bent voorbereid op de les.\n\n${ownExample}\n\nHebt aandacht, en probeer nog is.`);
+  await expect(report).toHaveValue('Je hebt je werk georganiseerd en bent voorbereid op de les. Je bent rustig tijdens de les en neemt nog weinig actief deel. Bent rustig, me boek licht klaar. Hebt aandacht, en probeer nog is.');
   await report.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/taal-rapport-${test.info().project.name}.png` });
   await report.fill('Bent rustig. Mijn eigen rapporttekst.');

@@ -18,6 +18,8 @@ Leerkrachten die rapportcommentaren over leerlinggedrag schrijven.
 - Een optioneel eigen voorbeeld toevoegen, zonder namen of herkenbare details.
 - Een passende groeizin voorstellen en laten aanpassen.
 - Een werkelijk uit de keuzes samengestelde commentaartekst tonen, laten bewerken en kopiëren voor het rapport of Smartschool.
+- Standaard één vloeiende, coachende, respectvolle en opbouwende alinea in de jij-vorm. Aanwezige sterktes komen vóór concrete werkpunten, met de gekozen haalbare groeistap en/of ondersteunende aanmoediging als slot. Bij alleen werkpunten een ondersteunende opening zonder verzonnen lof; bij uitsluitend positieve inhoud geen verzonnen werkpunt. Behoud nuance en frequentie en beperk herhaling. Botsingen blijven zichtbaar, zonder verzonnen verklarende context. Een bewust lege groeizin blijft leeg.
+- Automatisch samenstellen mag whitespace van eigen notities normaliseren tot één alinea, met behoud van hun inhoud. Handmatige eindredactie, exact kopiëren en herstel blijven letterlijk behouden.
 - Gekozen observaties duidelijk tonen en eenvoudig laten verwijderen; herhaling en mogelijke tegenstrijdigheden helpen herkennen.
 - Eigen tekstaanpassingen behouden bij teruggaan naar eerdere stappen. Bij het opnieuw samenstellen van aangepaste tekst mag die niet ongemerkt verdwijnen.
 - Een actie ‘Volgende leerling’ wist alle invoer en tekstversies uit de actieve sessie.
@@ -30,6 +32,7 @@ AI volgt direct na de werkende basis en wordt vanaf het begin als vervangbare te
 - Herschrijvingen vertrekken van de actuele tekst, inclusief eigen aanpassingen van de leerkracht.
 - ‘Vorige versie herstellen’ maakt een herschrijving ongedaan, met tekstversies alleen in het tijdelijke werkgeheugen.
 - AI mag geen gedrag, vooruitgang of voorbeelden toevoegen die de leerkracht niet heeft aangegeven.
+- De inhoudelijke tekstafspraken uit #16 gelden ook voor AI-generatie en evaluatie in #10–#13. Warmer/Directer en Korter/Langer behouden inhoud, nuance en samenhang; een expliciete toonkeuze blijft respectvol en opbouwend. De voorbeeldset bevat positieve, gemengde en uitsluitend werkpuntgerichte inhoud, geen observaties, regeleinden in eigen notities en bewust lege groei.
 - De basisfunctie blijft bruikbaar als AI niet beschikbaar is.
 - AI-aanbieder, model, kosten, gebruikslimieten en hosting van de serverfunctie worden bij deze uitbreiding gekozen. Een API-sleutel hoort uitsluitend op de server, nooit in de browser of repository.
 
