@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 
 function start() { render(<App />); fireEvent.click(screen.getByRole('radio', { name: /^Respect / })); fireEvent.click(screen.getByRole('button', { name: 'Volgende' })); }
@@ -61,5 +61,38 @@ describe('Feedback invoeren', () => {
     expect(screen.getByRole('heading', { name: 'Commentaar' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
     expect(screen.getByRole('textbox')).toHaveValue('');
+  });
+  it('actualiseert onbewerkt commentaar en behoudt een bewust leeggemaakte eindtekst', () => {
+    start(); fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten.\n\nBlijf respectvol luisteren en reageren.');
+    fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Een eigen groeizin.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten.\n\nEen eigen groeizin.');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
+    expect(screen.getByRole('button', { name: 'Kopieer commentaar' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Andere groei.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    expect(screen.getByRole('textbox')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Nieuw voorstel bekijken' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende leerling' }));
+    expect(screen.getByRole('heading', { name: 'Basis' })).toBeVisible();
+  });
+  it('negeert een late kopieerbelofte na bewerken en vraagt bevestiging voor de nieuwe tekst', async () => {
+    let finish!: () => void;
+    const writeText = vi.fn(() => new Promise<void>(resolve => { finish = resolve; }));
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    start(); fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Oude tekst' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Kopieer commentaar' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Nieuwe tekst' } });
+    await act(async () => finish());
+    expect(writeText).toHaveBeenCalledWith('Oude tekst');
+    expect(screen.queryByText('Commentaar gekopieerd.')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende leerling' }));
+    expect(screen.getByRole('group', { name: 'Invoer wissen' })).toBeVisible();
   });
 });

@@ -53,7 +53,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .selection li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
 button { font: inherit; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--forest); padding: var(--space-3) var(--space-4); cursor: pointer; min-height: 44px; }
 button.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); margin-left: auto; }
-.navigation { display: flex; gap: var(--space-3); margin-top: var(--space-5); }
+.navigation { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.wizard p { overflow-wrap: anywhere; }
+button:disabled { opacity: .6; cursor: default; }
 .filters { display: flex; gap: var(--space-4); margin-block: var(--space-4); }
 .filters legend { font-weight: 700; margin-bottom: var(--space-3); }
 .filters label { padding-block: var(--space-3); }
