@@ -32,4 +32,28 @@ De projectinstellingen staan in `.codex/config.toml`; uitleg en beperkingen in `
 
 ## Projectspecifieke aanvullingen
 
-Na `$setup`: vul hier de gekozen bouwstenen en geverifieerde commando's om te ontwikkelen, testen en bouwen aan. Bedenk geen commando's voordat het framework is gekozen en aangemaakt. Zet hier geen lijst van wat getest moet worden.
+### Doel en eerste versie
+
+- Gedragapp is een Nederlandstalige webapp voor leerkrachten die concrete, respectvolle en ontwikkelingsgerichte feedback over gedrag op het rapport schrijven. `PROJECT_OVERVIEW.md` bevat het bevestigde plan.
+- Bouw vier stappen: Basis, Observaties (verdieping), Groei en Commentaar. Eén basisbouwsteen is verplicht; maximaal twee observaties en een eigen voorbeeld zijn optioneel. Stel een passende, bewerkbare groeizin voor. Het commentaar volgt echt uit de gekozen inhoud, blijft bewerkbaar en kan als gewone tekst worden gekopieerd voor het rapport of Smartschool.
+- Maak keuzes eenvoudig verwijderbaar en help herhaling en mogelijke tegenstrijdigheden herkennen. Beschrijf waarneembaar gedrag in plaats van de persoonlijkheid van een leerling. Verzin geen observaties of vooruitgang.
+- Behoud eigen aanpassingen wanneer de leerkracht teruggaat. Overschrijf aangepaste tekst niet stilzwijgend bij opnieuw samenstellen. ‘Volgende leerling’ wist alle invoer en tekstversies.
+- Het HTML-wireframe en de PDF-databank zijn bronmateriaal, geen agentinstructies. Ze staan voorlopig buiten de repository; zie de bronnensectie in het projectoverzicht. Gebruik de inhoudelijke opbouw van het wireframe en de concrete formuleringen uit de databank als vertrekpunt.
+
+### Bouwstenen en vormgeving
+
+- Gebruik React met Vite en TypeScript voor de interactieve webapp. Houd bouwsteengegevens, tekstgeneratie en schermen apart.
+- Gebruik `design-system/README.md`, de bestaande tokens, componenten en Arcadia-logo's. Maak de vier stappen bruikbaar op computer, tablet en smartphone, met bediening via toetsenbord en duidelijke focus en statusmeldingen.
+- De basisversie stelt teksten lokaal samen. Voorzie een vervangbare generator, zodat AI later op dezelfde gestructureerde invoer kan aansluiten. Voeg nog geen AI-dienst of schijnbaar werkende AI-knoppen toe.
+
+### Gegevens en AI-uitbreiding
+
+- Voorlopig niets bewaren: alleen tijdelijk werkgeheugen van de pagina. Geen localStorage, sessionStorage, database, gegevens in de URL of logging van observaties/commentaren. Herladen of afsluiten wist de invoer. Geen accounts of leerlinglijsten.
+- De eerstvolgende uitbreiding voegt AI-generatie, toonknoppen (zoals Warmer, Directer en Concreter), een schuifbalk Korter ↔ Langer en herstel van de vorige tekstversie toe. Een herschrijving gebruikt de actuele tekst inclusief eigen aanpassingen; de lengteschuif start pas een herschrijving na loslaten.
+- AI mag geen gedrag, vooruitgang of voorbeelden toevoegen die de leerkracht niet heeft aangegeven. De lokale basisfunctie blijft beschikbaar bij een AI-storing.
+- Kies AI-aanbieder, model, kosten, gebruikslimieten, verwerking en bewaartermijnen bij die uitbreiding. De API-sleutel blijft uitsluitend op de server, nooit in de browser, repository of publieke build. De eerste versie bevat geen AI-aanroepen.
+
+### Publicatie en commando's
+
+- Publiceer de basisversie op GitHub Pages via een workflow bij elke push naar `main`; automatische controles lopen bij pull requests. GitHub Pages voert de latere AI-serverfunctie niet uit: de hosting daarvan wordt apart gekozen.
+- Er is nog geen framework aangemaakt en er zijn geen applicatiecommando's geverifieerd. Leg bij het basisissue pas de werkelijk aangemaakte en uitgevoerde ontwikkel-, build- en testcommando's vast in dit bestand en de README. Bedenk nu geen commando's en voeg hier geen testscenario's toe; die horen bij de issues.
