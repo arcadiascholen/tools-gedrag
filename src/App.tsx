@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import logoLight from '../design-system/assets/Logos/arcadia-logo.svg';
 import logoDark from '../design-system/assets/Logos/arcadia-logo-dark.svg';
 import { basisChoices, observationChoices, domains, type BasisGroup, type Tone, type Domain } from './data/feedback';
@@ -34,6 +34,13 @@ export default function App() {
   const copyAttempt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstChoice = useRef<HTMLInputElement>(null);
+  const previousStep = useRef(step);
+  useLayoutEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    // Finish navigation focus before the next keyboard action can start.
+    heading.current?.focus();
+  }, [step]);
   const chosen = input.observationIds.map(id => observationChoices.find(choice => choice.id === id)!);
   function navigate(next: number) {
     if (next > 0 && !input.basisId) {
@@ -45,7 +52,6 @@ export default function App() {
     }
     setStep(next);
     setShowProposal(false);
-    requestAnimationFrame(() => heading.current?.focus());
   }
   async function copyComment() {
     const attempt = ++copyAttempt.current;

@@ -31,6 +31,7 @@ test('volledige commentaarflow behoudt eigen tekst en wist pas na bevestiging', 
   await page.getByRole('button', { name: 'Vorige' }).click();
   await page.getByRole('textbox').fill('Een nieuwe groeizin.');
   await page.getByRole('button', { name: 'Volgende' }).click();
+  await expect(page.getByRole('heading', { name: 'Commentaar', exact: true })).toBeFocused();
   await expect(comment).toHaveValue('  Mijn eigen tekst.\nTweede regel.  ');
   await page.getByRole('button', { name: 'Nieuw voorstel bekijken' }).press('Enter');
   await expect(page.getByRole('heading', { name: 'Nieuw voorstel', exact: true })).toBeVisible();

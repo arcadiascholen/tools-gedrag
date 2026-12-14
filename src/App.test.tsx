@@ -4,6 +4,20 @@ import App from './App';
 
 function start() { render(<App />); fireEvent.click(screen.getByRole('radio', { name: /^Respect / })); fireEvent.click(screen.getByRole('button', { name: 'Volgende' })); }
 describe('Feedback invoeren', () => {
+  it('zet navigatiefocus meteen en verplaatst die niet opnieuw bij tekstwijzigingen', () => {
+    start();
+    expect(screen.getByRole('heading', { name: 'Observaties' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
+    expect(screen.getByRole('heading', { name: 'Groei' })).toHaveFocus();
+    const field = screen.getByRole('textbox', { name: 'Groeizin' });
+    field.focus();
+    fireEvent.change(field, { target: { value: 'Een eigen groeizin.' } });
+    expect(field).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    expect(screen.getByRole('heading', { name: 'Commentaar' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
+    expect(screen.getByRole('heading', { name: 'Groei' })).toHaveFocus();
+  });
   it('vraagt een basis en zet focus op de keuze', () => {
     render(<App />); fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Kies één basispunt');
