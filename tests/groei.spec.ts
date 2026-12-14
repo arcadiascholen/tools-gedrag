@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test';
+
+test('groeizin aanpassen, keuzes wijzigen, herstellen en overslaan', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('radio', { name: /^Respect / }).check();
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('button', { name: 'Overslaan' }).click();
+  const growth = page.getByRole('textbox', { name: 'Groeizin' });
+  await expect(growth).toHaveValue('Blijf respectvol luisteren en reageren.');
+  await growth.fill('Controleer je tas voor de les.');
+  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
+  await page.getByText('Stiptheid en organisatie', { exact: true }).click();
+  await page.getByRole('checkbox', { name: /^Materiaal of opdrachten vergeten / }).check();
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await expect(growth).toHaveValue('Controleer je tas voor de les.');
+  const replace = page.getByRole('button', { name: 'Nieuw voorstel gebruiken' });
+  await replace.focus(); await replace.press('Enter');
+  await expect(growth).toHaveValue('Controleer voor de les je materiaal en de afgesproken opdrachten.');
+  await expect(replace).toHaveCount(0);
+  await page.screenshot({ path: `test-results/groei-${test.info().project.name}.png`, fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await growth.fill('');
+  await page.getByRole('button', { name: 'Voorstel herstellen' }).click();
+  await expect(growth).not.toHaveValue('');
+  await growth.fill('');
+  await page.getByRole('button', { name: 'Zonder groeizin doorgaan' }).click();
+  await expect(page.getByRole('heading', { name: 'Commentaar', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Vorige' }).click();
+  await expect(growth).toHaveValue('');
+  await page.reload();
+  await page.getByRole('radio', { name: /^Respect / }).check();
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('button', { name: 'Overslaan' }).click();
+  await expect(growth).toHaveValue('Blijf respectvol luisteren en reageren.');
+});

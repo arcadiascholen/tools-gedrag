@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import logoLight from '../design-system/assets/Logos/arcadia-logo.svg';
 import logoDark from '../design-system/assets/Logos/arcadia-logo-dark.svg';
 import { basisChoices, observationChoices, domains, type BasisGroup, type Tone, type Domain } from './data/feedback';
+import { suggestGrowth } from './growth';
 
 /** Shared transient input for the growth and comment generators. Never persisted. */
 export interface FeedbackInput { basisId: string; observationIds: string[]; example: string }
@@ -13,6 +14,12 @@ export default function App() {
   const [input, setInput] = useState<FeedbackInput>({ basisId: '', observationIds: [], example: '' });
   const [tone, setTone] = useState<Tone>('positive');
   const [error, setError] = useState('');
+  // null means untouched: derive the latest suggestion without overwriting edits.
+  const [growthOverride, setGrowthOverride] = useState<string | null>(null);
+  const [acceptedSuggestion, setAcceptedSuggestion] = useState('');
+  const proposal = suggestGrowth(input.basisId, input.observationIds);
+  const growthText = growthOverride ?? proposal;
+  const changedProposal = growthOverride !== null && acceptedSuggestion !== proposal;
   const heading = useRef<HTMLHeadingElement>(null);
   const firstChoice = useRef<HTMLInputElement>(null);
   const chosen = input.observationIds.map(id => observationChoices.find(choice => choice.id === id)!);
@@ -56,8 +63,14 @@ export default function App() {
           </label>)}</div></details>)}
           <label className="example-label" htmlFor="example">Eigen voorbeeld of aanvulling (optioneel)</label><textarea id="example" rows={3} value={input.example} onChange={event => setInput({ ...input, example: event.target.value })} aria-describedby="example-hint" /><p id="example-hint">Noteer kort wat je zag. Laat namen en herkenbare details weg.</p>
         </>}
-        {step >= 2 && <p>Deze stap wordt binnenkort toegevoegd. Je keuzes blijven beschikbaar wanneer je teruggaat.</p>}
-        <div className="navigation">{step > 0 && <button type="button" onClick={() => navigate(step - 1)}>Vorige</button>}{step < 2 && <button className="primary" type="button" onClick={() => navigate(step + 1)}>{step === 1 && !chosen.length && !input.example.trim() ? 'Overslaan' : 'Volgende'}</button>}</div>
+        {step === 2 && <><p>Een haalbare volgende stap of gerichte aanmoediging, op basis van je keuzes. Pas de zin gerust aan.</p>
+          <label className="example-label" htmlFor="growth">Groeizin</label><textarea id="growth" rows={3} value={growthText} onChange={event => { setGrowthOverride(event.target.value); setAcceptedSuggestion(proposal); }} aria-describedby="growth-hint" />
+          <p id="growth-hint">Je eigen tekst blijft behouden wanneer je teruggaat.</p>
+          {changedProposal && <aside className="selection" aria-label="Nieuw groeivoorstel"><p role="status">Je keuzes zijn gewijzigd. Je eigen groeizin is behouden.</p><p>{proposal}</p><button type="button" onClick={() => setGrowthOverride(null)}>Nieuw voorstel gebruiken</button></aside>}
+          {!growthText.trim() && <><p role="status">De groeizin is leeg. Herstel een voorstel of ga bewust zonder groeizin door.</p><button type="button" onClick={() => setGrowthOverride(null)}>Voorstel herstellen</button></>}
+        </>}
+        {step === 3 && <p>Deze stap wordt binnenkort toegevoegd. Je keuzes blijven beschikbaar wanneer je teruggaat.</p>}
+        <div className="navigation">{step > 0 && <button type="button" onClick={() => navigate(step - 1)}>Vorige</button>}{step < 3 && <button className="primary" type="button" onClick={() => navigate(step + 1)}>{step === 2 && !growthText.trim() ? 'Zonder groeizin doorgaan' : step === 1 && !chosen.length && !input.example.trim() ? 'Overslaan' : 'Volgende'}</button>}</div>
       </section>
       <aside className="privacy"><div><h2>Zorgvuldig met je feedback</h2><p>Deze basisversie bewaart geen gegevens en gebruikt geen AI. Herladen wist je invoer. Vermeld geen namen of herkenbare leerlinggegevens.</p></div></aside>
     </main><footer className="page-footer">Gedragapp · Concrete woorden. Ruimte voor groei.</footer>
