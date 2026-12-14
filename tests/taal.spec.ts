@@ -1,0 +1,33 @@
+import { test, expect } from '@playwright/test';
+
+test('toont derde-persoonskeuzes en behoudt jij-vorm en eigen tekst tot in het rapport', async ({ page }) => {
+  await page.goto('./');
+  const quiet = page.getByRole('radio', { name: 'Rustige houding — Is rustig tijdens de les en neemt nog weinig actief deel.', exact: true });
+  await expect(quiet.locator('..')).toContainText('Is rustig tijdens de les en neemt nog weinig actief deel.');
+  await quiet.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/taal-basis-${test.info().project.name}.png` });
+  await quiet.check();
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+  await expect(page.getByText('Je kunt positieve observaties en werkpunten combineren.', { exact: false })).toBeVisible();
+  await page.getByText('Stiptheid en organisatie', { exact: true }).click();
+  const prepared = page.getByRole('checkbox', { name: 'Voorbereid — Heeft het werk georganiseerd en is voorbereid op de les.', exact: true });
+  await expect(prepared.locator('..')).toContainText('Heeft het werk georganiseerd en is voorbereid op de les.');
+  await prepared.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/taal-observatie-${test.info().project.name}.png` });
+  await prepared.check();
+  const ownExample = '  Bent rustig, me boek licht klaar.  ';
+  await page.getByRole('textbox', { name: 'Eigen voorbeeld of aanvulling (optioneel)' }).fill(ownExample);
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Groeizin' })).toHaveValue('Blijf voor de les je voorbereiding en materiaal nakijken.');
+  await page.getByRole('textbox', { name: 'Groeizin' }).fill('Hebt aandacht, en probeer nog is.');
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+  const report = page.getByRole('textbox', { name: 'Rapportcommentaar' });
+  await expect(report).toHaveValue(`Je bent rustig tijdens de les en neemt nog weinig actief deel.\n\nJe hebt je werk georganiseerd en bent voorbereid op de les.\n\n${ownExample}\n\nHebt aandacht, en probeer nog is.`);
+  await report.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/taal-rapport-${test.info().project.name}.png` });
+  await report.fill('Bent rustig. Mijn eigen rapporttekst.');
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+  await expect(report).toHaveValue('Bent rustig. Mijn eigen rapporttekst.');
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', await page.locator('body').evaluate(body => body.clientWidth));
+});

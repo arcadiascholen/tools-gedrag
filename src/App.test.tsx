@@ -63,7 +63,7 @@ describe('Feedback invoeren', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
     expect(screen.getByRole('textbox')).toHaveValue('Blijf rustig starten.');
     fireEvent.click(screen.getByRole('button', { name: 'Nieuw voorstel gebruiken' }));
-    expect(screen.getByRole('textbox')).toHaveValue('Werk tijdens elke les actief aan de opdrachten mee.');
+    expect(screen.getByRole('textbox')).toHaveValue('Werk tijdens elke les actief mee aan de opdrachten.');
   });
   it('laat een lege groeizin herstellen en bewust overslaan', () => {
     start(); fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));

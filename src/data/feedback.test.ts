@@ -3,6 +3,31 @@ import { basisChoices, contentRelations, domains, growthSuggestions, observation
 
 const choices = [...basisChoices, ...observationChoices];
 describe('Feedbackdatabank', () => {
+  it('gebruikt afzonderlijke derde-persoonsomschrijvingen en jij-zinnen voor het rapport', () => {
+    const expected = {
+      'basis-rustig': 'Is rustig tijdens de les en neemt nog weinig actief deel.',
+      'basis-sturing': 'Heeft geregeld extra sturing nodig om bij de opdracht te blijven.',
+      'basis-correct': 'Stelt zich doorgaans correct op tijdens lessen en activiteiten.',
+      'basis-inzet': 'Werkt met aandacht en zet zich in tijdens de lessen.',
+      'basis-verantwoordelijkheid': 'Neemt taken en afspraken ernstig.',
+      'obs-voorbereid': 'Heeft het werk georganiseerd en is voorbereid op de les.',
+      'obs-plannen': 'Plant het werk en volgt de planning op.',
+      'obs-op-tijd': 'Is op tijd aanwezig en klaar om te starten.',
+      'obs-kwetsend': 'Maakt opmerkingen die soms als kwetsend worden ervaren.',
+    };
+    for (const [id, description] of Object.entries(expected)) {
+      expect(choices.find(choice => choice.id === id)?.description).toBe(description);
+    }
+    for (const choice of choices) {
+      expect(choice.description).toMatch(/^[A-Z].+\.$/);
+      expect(choice.description).not.toMatch(/\b(Je|je|jij|jouw|Bent|Hebt)\b/);
+      expect(choice.sentence).toMatch(/^Je /);
+    }
+  });
+  it('biedt natuurlijke groeizinnen zonder nieuwe gedragsclaims', () => {
+    expect(growthSuggestions.find(choice => choice.id === 'growth-basis-meer-inzet')?.sentence).toBe('Werk tijdens elke les actief mee aan de opdrachten.');
+    expect(growthSuggestions.find(choice => choice.id === 'growth-obs-opgeven')?.sentence).toBe('Probeer bij een moeilijke opdracht nog een stap te zetten en vraag zo nodig hulp.');
+  });
   it('heeft stabiele unieke ids voor alle keuzes en groeivoorstellen', () => {
     const ids = [...choices, ...growthSuggestions].map(item => item.id);
     expect(new Set(ids).size).toBe(ids.length);

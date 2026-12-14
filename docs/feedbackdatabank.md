@@ -56,6 +56,19 @@ De 15 groeizinnen op PDF-pagina 5 zijn als volgt verwerkt:
 
 ## Gegevenscontract voor volgende issues
 
+### Taalafspraken en taalcontrole (#14)
+
+Alle basiskeuzes, observaties, labels, groeivoorstellen, relatieredenen en zichtbare schermteksten zijn handmatig nagelezen op spelling, grammatica, leestekens en natuurlijk Nederlands in de Vlaamse onderwijscontext. Ook de samenvatting, meldingen, knoppen, hulpteksten en de uit die bouwstenen samengestelde rapporttekst zijn gecontroleerd.
+
+- Keuzeomschrijvingen beschrijven de leerling in de derde persoon, met een weggelaten onderwerp: ‘Is rustig’, ‘Heeft extra sturing nodig’, ‘Stelt zich correct op’. Bezittelijke en wederkerende vormen passen daarbij: ‘het werk’, ‘de planning’, ‘zet zich in’. Ze staan expliciet in de databank; ze worden nooit afgeleid door ‘Je’ weg te knippen. Een ontbrekende omschrijving geeft een fout zodat een nieuwe keuze niet stilzwijgend een verkeerde tekst krijgt.
+- Rapportzinnen spreken de leerling rechtstreeks aan: ‘Je bent rustig’, ‘Je hebt je werk georganiseerd’, ‘Je zet je in’. De generator blijft de rapportzinnen gebruiken, zonder automatische vervoeging.
+- Groeizinnen blijven concrete uitnodigingen of aanmoedigingen. ‘Werk actief mee aan de opdrachten’ en ‘Probeer nog een stap te zetten’ zijn taalkundig verduidelijkt, zonder nieuwe verwachtingen of gedragsclaims toe te voegen.
+- Hulpteksten spreken de leerkracht met je aan. ‘Positieve observaties en werkpunten combineren’ en ‘overlappingen en mogelijke tegenstrijdigheden’ verwoorden de bestaande werking duidelijker. De melding over gevoelens noemt geen ‘negeren’: niet altijd rekening houden bewijst geen opzettelijk negeren.
+- Labels als ‘ernstig nemen’, ‘een taak opnemen’, ‘het nodige materiaal’ en ‘opvolgen’ passen bij de Vlaamse schoolcontext en blijven behouden. Bronverwijzingen, identifiers, toon, inhoudelijke selectie en generatoropbouw veranderen niet.
+- Eigen voorbeelden, aangepaste groeizinnen en rapportteksten blijven letterlijk behouden, ook als er taalfouten in staan. Latere AI-prompts moeten dit onderscheid tussen keuzeomschrijving, rapportzin en eigen tekst respecteren; verbeter eigen tekst alleen na een expliciete opdracht van de leerkracht.
+
+Gerichte regressietests bewaken derde-persoonsvormen, wederkerende werkwoorden, natuurlijke groeizinnen, de jij-vorm in het rapport en ongewijzigde eigen tekst. De echte app doorloopt diezelfde overgang op breed en smal scherm.
+
 - `basisChoices`: stabiele unieke `id`, `kind: basis`, `group: positive | neutral | workpoint`, inhoudelijk hoofd-`domain`, kort `label`, `description`, rapport-`sentence` in jij-vorm, `growthIds` en PDF-`source`.
 - `observationChoices`: dezelfde velden, met `kind: observation` en `tone: positive | workpoint` in plaats van `group`. Alle vier domeinen bevatten beide tonen.
 - `growthSuggestions`: `id` en `sentence`, gericht gekoppeld via `growthIds`. Deze zinnen spreken de leerling met je/jij aan, maar beginnen soms met een uitnodiging zoals 'Blijf'.

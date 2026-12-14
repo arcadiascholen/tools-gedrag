@@ -30,11 +30,88 @@ export interface ContentRelation {
 
 type Row = readonly [id: string, label: string, sentence: string, growth: string, bullets: readonly number[]];
 const growth: GrowthSuggestion[] = [];
+/** Deliberately authored separately from the report sentences; never conjugate user text. */
+const descriptions: Record<string, string> = {
+  'basis-respect': 'Gaat respectvol om met klasgenoten en leerkrachten.',
+  'basis-afspraken': 'Komt gemaakte afspraken consequent na.',
+  'basis-inzet': 'Werkt met aandacht en zet zich in tijdens de lessen.',
+  'basis-betrokkenheid': 'Doet actief mee en denkt mee tijdens de les.',
+  'basis-verantwoordelijkheid': 'Neemt taken en afspraken ernstig.',
+  'basis-klasklimaat': 'Draagt bij aan een rustige en aangename sfeer in de klas.',
+  'basis-bedachtzaam': 'Reageert bedachtzaam en gaat zorgvuldig om met anderen.',
+  'basis-correct': 'Stelt zich doorgaans correct op tijdens lessen en activiteiten.',
+  'basis-meeste-afspraken': 'Volgt de meeste afspraken, maar nog niet consequent.',
+  'basis-wisselend': 'Werkt op sommige momenten actief mee en op andere minder.',
+  'basis-rustig': 'Is rustig tijdens de les en neemt nog weinig actief deel.',
+  'basis-gemengd': 'Toont tijdens de lessen zowel positieve punten als werkpunten in het gedrag.',
+  'basis-meer-inzet': 'Werkt nog weinig actief mee tijdens de lessen.',
+  'basis-sturing': 'Heeft geregeld extra sturing nodig om bij de opdracht te blijven.',
+  'basis-afleiding': 'Laat zich regelmatig afleiden tijdens het werk.',
+  'basis-herinneringen': 'Heeft geregeld herinneringen nodig om afspraken te volgen.',
+  'basis-onrust': 'Onderbreekt soms het lesverloop.',
+  'basis-keuzes': 'Volgt afspraken over het eigen gedrag nog niet consequent op.',
+  'obs-start': 'Begint na de instructie zelfstandig aan de opdracht.',
+  'obs-concentratie': 'Blijft ook tijdens langere opdrachten geconcentreerd werken.',
+  'obs-vragen': 'Stelt vragen wanneer iets niet duidelijk is.',
+  'obs-interesse': 'Toont interesse tijdens lessen en activiteiten.',
+  'obs-zorgvuldig': 'Werkt zorgvuldig en nauwkeurig.',
+  'obs-feedback': 'Past ontvangen feedback toe in het gedrag.',
+  'obs-doorzetten': 'Blijft proberen wanneer een opdracht moeilijk wordt.',
+  'obs-initiatief': 'Neemt initiatief en denkt actief mee.',
+  'obs-lestijd': 'Gebruikt de lestijd om aan de opdrachten te werken.',
+  'obs-zelfstandig': 'Werkt zelfstandig en doelgericht aan de opdracht.',
+  'obs-late-start': 'Begint vaak pas te werken na extra aansporing.',
+  'obs-afleiding': 'Verliest tijdens opdrachten gemakkelijk de aandacht.',
+  'obs-opgeven': 'Stopt soms snel met proberen wanneer iets moeilijk wordt.',
+  'obs-tijdverlies': 'Gebruikt de beschikbare lestijd niet altijd om aan opdrachten te werken.',
+  'obs-afwachten': 'Wacht vaak af in plaats van zelf initiatief te nemen.',
+  'obs-wisselend': 'Neemt sterk wisselend deel aan de lessen.',
+  'obs-instructie': 'Volgt instructies niet altijd volledig op.',
+  'obs-tempo': 'Werkt soms trager dan het afgesproken tempo.',
+  'obs-samenwerken': 'Werkt vlot samen met verschillende klasgenoten.',
+  'obs-luisteren': 'Luistert aandachtig naar de mening van anderen.',
+  'obs-helpen': 'Helpt klasgenoten op een respectvolle manier verder.',
+  'obs-sfeer': 'Draagt bij aan een aangename sfeer in de klas.',
+  'obs-verschillen': 'Toont begrip en respect voor verschillen tussen leerlingen.',
+  'obs-groepstaak': 'Neemt tijdens groepswerk actief een taak op.',
+  'obs-aanmoedigen': 'Moedigt anderen aan en ondersteunt hen waar nodig.',
+  'obs-meningsverschil': 'Bespreekt meningsverschillen met respect voor de ander.',
+  'obs-behoeften': 'Houdt rekening met de behoeften van anderen.',
+  'obs-groep-afwachten': 'Wacht tijdens groepswerk vaak af tot iemand een taak toewijst.',
+  'obs-werk-overlaten': 'Laat anderen regelmatig het werk uitvoeren.',
+  'obs-niet-luisteren': 'Luistert niet altijd voldoende naar andere standpunten.',
+  'obs-kwetsend': 'Maakt opmerkingen die soms als kwetsend worden ervaren.',
+  'obs-impulsief': 'Reageert soms voordat anderen hun standpunt hebben uitgelegd.',
+  'obs-conflict': 'Raakt soms betrokken bij conflicten met klasgenoten.',
+  'obs-gevoelens': 'Houdt niet altijd rekening met de gevoelens van anderen.',
+  'obs-groepsonrust': 'Zorgt soms voor onrust in de groep door het eigen gedrag.',
+  'obs-samenwerken-groei': 'Heeft nog moeite om samen aan een taak te werken.',
+  'obs-afspraken': 'Volgt de klas- en schoolafspraken consequent.',
+  'obs-beleefd': 'Spreekt klasgenoten en leerkrachten beleefd aan.',
+  'obs-materiaalzorg': 'Gaat zorgvuldig om met materiaal en infrastructuur.',
+  'obs-uitspreken': 'Laat anderen uitspreken tijdens gesprekken.',
+  'obs-reactie-feedback': 'Reageert respectvol op opmerkingen en feedback.',
+  'obs-herinnering': 'Heeft regelmatig herinneringen nodig om afspraken na te leven.',
+  'obs-praten': 'Praat met klasgenoten terwijl de leerkracht uitleg geeft.',
+  'obs-reactie': 'Reageert niet altijd respectvol op opmerkingen en feedback.',
+  'obs-storen': 'Onderbreekt soms het lesverloop of de werkmomenten van anderen.',
+  'obs-op-tijd': 'Is op tijd aanwezig en klaar om te starten.',
+  'obs-materiaal': 'Brengt het nodige materiaal voor de les mee.',
+  'obs-taken': 'Houdt taken en afspraken goed bij.',
+  'obs-voorbereid': 'Heeft het werk georganiseerd en is voorbereid op de les.',
+  'obs-plannen': 'Plant het werk en volgt de planning op.',
+  'obs-vergeten': 'Vergeet geregeld materiaal of opdrachten.',
+  'obs-te-laat': 'Komt niet altijd op tijd naar de les.',
+  'obs-planning': 'Heeft steun nodig om het werk te plannen en afspraken op te volgen.',
+  'obs-onvoorbereid': 'Is niet altijd voorbereid op de les.',
+};
 function common(row: Row, domain: Domain, section: string): Choice {
   const [id, label, sentence, growthSentence, bullets] = row;
   const growthId = `growth-${id}`;
   growth.push({ id: growthId, sentence: growthSentence });
-  return { id, label, description: sentence.replace(/^Je /, '').replace(/^./, c => c.toUpperCase()), sentence, domain, growthIds: [growthId], source: { section, bullets } };
+  const description = descriptions[id];
+  if (!description) throw new Error(`Missing description: ${id}`);
+  return { id, label, description, sentence, domain, growthIds: [growthId], source: { section, bullets } };
 }
 function basis(group: BasisGroup, domain: Domain, rows: readonly Row[]): BasisChoice[] {
   return rows.map(row => ({ ...common(row, domain, `basis-${group}`), kind: 'basis', group }));
@@ -69,7 +146,7 @@ export const basisChoices: readonly BasisChoice[] = [
     ['basis-gemengd', 'Sterktes en werkpunten', 'Je gedrag tijdens de lessen toont zowel positieve punten als werkpunten.', 'Kies een werkpunt en oefen daar tijdens de volgende lessen op.', [3, 4, 9, 10]],
   ]),
   ...basis('workpoint', 'learning', [
-    ['basis-meer-inzet', 'Meer inzet', 'Je werkt nog weinig actief mee tijdens de lessen.', 'Werk tijdens elke les actief aan de opdrachten mee.', [1, 4, 6, 9, 10]],
+    ['basis-meer-inzet', 'Meer inzet', 'Je werkt nog weinig actief mee tijdens de lessen.', 'Werk tijdens elke les actief mee aan de opdrachten.', [1, 4, 6, 9, 10]],
     ['basis-sturing', 'Taakgericht blijven', 'Je hebt geregeld extra sturing nodig om bij de opdracht te blijven.', 'Begin na de instructie en werk de opdracht stap voor stap af.', [5]],
     ['basis-afleiding', 'Concentratie', 'Je laat je regelmatig afleiden tijdens het werk.', 'Probeer tijdens het werk je aandacht bij de opdracht te houden.', [8]],
   ]),
@@ -98,7 +175,7 @@ export const observationChoices: readonly Observation[] = [
   ...observations('learning', 'workpoint', [
     ['obs-late-start', 'Uitgestelde start', 'Je begint vaak pas te werken na extra aansporing.', 'Probeer na de instructie meteen aan de opdracht te beginnen.', [1]],
     ['obs-afleiding', 'Afleiding', 'Je verliest tijdens opdrachten gemakkelijk je aandacht.', 'Probeer tijdens het werk je aandacht bij de opdracht te houden.', [2, 3]],
-    ['obs-opgeven', 'Snel opgeven', 'Je stopt soms snel met proberen wanneer iets moeilijk wordt.', 'Probeer bij een moeilijke opdracht nog een stap en vraag zo nodig hulp.', [4]],
+    ['obs-opgeven', 'Snel opgeven', 'Je stopt soms snel met proberen wanneer iets moeilijk wordt.', 'Probeer bij een moeilijke opdracht nog een stap te zetten en vraag zo nodig hulp.', [4]],
     ['obs-tijdverlies', 'Lestijd gebruiken', 'Je gebruikt de beschikbare lestijd niet altijd om aan opdrachten te werken.', 'Besteed de werktijd aan de afgesproken opdracht.', [5, 10]],
     ['obs-afwachten', 'Initiatief afwachten', 'Je wacht vaak af in plaats van zelf initiatief te nemen.', 'Probeer zelf een volgende stap voor te stellen.', [6]],
     ['obs-wisselend', 'Wisselende betrokkenheid', 'Je deelname verschilt sterk van les tot les.', 'Probeer tijdens elke les actief mee te werken.', [7]],
@@ -176,7 +253,7 @@ export const contentRelations: readonly ContentRelation[] = [
   { kind: 'contradiction', ids: ['obs-lestijd', 'obs-tijdverlies'], reason: 'Deze uitspraken over het gebruik van lestijd vragen om context.' },
   { kind: 'contradiction', ids: ['obs-groepstaak', 'obs-werk-overlaten'], reason: 'Actief een taak opnemen en werk overlaten vragen om context.' },
   { kind: 'contradiction', ids: ['obs-luisteren', 'obs-niet-luisteren'], reason: 'Deze uitspraken over luisteren vragen om context.' },
-  { kind: 'contradiction', ids: ['obs-behoeften', 'obs-gevoelens'], reason: 'Rekening houden met anderen en hun gevoelens negeren vragen om context.' },
+  { kind: 'contradiction', ids: ['obs-behoeften', 'obs-gevoelens'], reason: 'Deze uitspraken over rekening houden met anderen en hun gevoelens vragen om context.' },
   { kind: 'contradiction', ids: ['obs-afspraken', 'obs-herinnering'], reason: 'Consequent afspraken volgen en regelmatig herinneringen nodig hebben vragen om context.' },
   { kind: 'contradiction', ids: ['basis-afspraken', 'obs-herinnering'], reason: 'De brede basiszin past mogelijk niet bij deze observatie over afspraken.' },
   { kind: 'contradiction', ids: ['basis-afspraken', 'basis-herinneringen'], reason: 'Deze basiszinnen beschrijven verschillende naleving van afspraken.' },
