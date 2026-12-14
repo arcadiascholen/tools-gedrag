@@ -1,5 +1,30 @@
 import { test, expect } from '@playwright/test';
 
+test('werkpuntbasis volgt op de positieve observatie met exact kopieerbare alinea en bewust lege groei', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./');
+  await page.getByRole('radio', { name: /^Meer inzet / }).check();
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('checkbox', { name: /^Vlot samenwerken / }).check();
+  await page.getByRole('textbox').fill('  Bij de opdracht:\nzelf een taak gekozen!  ');
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('textbox', { name: 'Groeizin' }).fill('');
+  await page.getByRole('button', { name: 'Zonder groeizin doorgaan' }).click();
+  const field = page.getByRole('textbox', { name: 'Rapportcommentaar' });
+  const generated = await field.inputValue();
+  expect(generated.indexOf('vlot samen')).toBeLessThan(generated.indexOf('nog weinig actief'));
+  expect(generated).toContain('Bij de opdracht: zelf een taak gekozen!');
+  expect(generated).not.toMatch(/\s{2}|[\r\n\t]|!\.|Werk tijdens elke les/u);
+  await page.getByRole('button', { name: 'Kopieer commentaar' }).click();
+  await expect(page.getByText('Commentaar gekopieerd.', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(generated);
+  await page.screenshot({ path: `test-results/sandwich-${test.info().project.name}.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Vorige' }).click();
+  await expect(page.getByRole('textbox', { name: 'Groeizin' })).toHaveValue('');
+  await page.getByRole('button', { name: 'Vorige' }).click();
+  await expect(page.getByRole('textbox')).toHaveValue('  Bij de opdracht:\nzelf een taak gekozen!  ');
+});
+
 test('volledige commentaarflow behoudt eigen tekst en wist pas na bevestiging', async ({ page }) => {
   const errors: string[] = [];
   const inputRequests: string[] = [];
@@ -11,11 +36,10 @@ test('volledige commentaarflow behoudt eigen tekst en wist pas na bevestiging', 
   await page.goto('./');
   await page.getByRole('radio', { name: /^Afspraken nakomen / }).press('Space');
   await page.getByRole('button', { name: 'Volgende' }).press('Enter');
-  await page.getByText('Respect en discipline', { exact: true }).press('Enter');
   await page.getByRole('checkbox', { name: /^Afspraken naleven / }).press('Space');
   await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
   await page.getByRole('checkbox', { name: /^Herinnering aan afspraken / }).check();
-  await page.getByRole('textbox').fill('Eigen notitie: begon meteen.');
+  await page.getByRole('textbox').fill('  Eigen notitie:\nbegon meteen.  ');
   await page.getByRole('button', { name: 'Volgende' }).press('Enter');
   await page.getByRole('textbox', { name: 'Groeizin' }).fill('Controleer zelf de afspraken.');
   await page.getByRole('button', { name: 'Volgende' }).press('Enter');
@@ -23,7 +47,12 @@ test('volledige commentaarflow behoudt eigen tekst en wist pas na bevestiging', 
   await expect(page.getByText(/Herhaling beperkt:/)).toBeVisible();
   await expect(page.getByText(/Mogelijke tegenstrijdigheid:/)).toHaveCount(2);
   const comment = page.getByRole('textbox', { name: 'Rapportcommentaar' });
-  await expect(comment).toHaveValue(/Eigen notitie: begon meteen\.\n\nControleer zelf de afspraken\./);
+  await expect(comment).toHaveValue(/Eigen notitie: begon meteen\. Controleer zelf de afspraken\./);
+  const generated = await comment.inputValue();
+  expect(generated).not.toMatch(/\s{2}|[\r\n\t]/u);
+  await page.getByRole('button', { name: 'Kopieer commentaar' }).click();
+  expect(await page.evaluate(() => (window as Window & { copiedComment?: string }).copiedComment)).toBe(generated);
+  await page.screenshot({ path: `test-results/alinea-${test.info().project.name}.png`, fullPage: true });
   await comment.fill('  Mijn eigen tekst.\nTweede regel.  ');
   await page.getByRole('button', { name: 'Volgende leerling', exact: true }).click();
   await page.getByRole('button', { name: 'Verder bewerken' }).press('Enter');
