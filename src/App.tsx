@@ -1,59 +1,65 @@
+import { useRef, useState } from 'react';
 import logoLight from '../design-system/assets/Logos/arcadia-logo.svg';
 import logoDark from '../design-system/assets/Logos/arcadia-logo-dark.svg';
+import { basisChoices, observationChoices, domains, type BasisGroup, type Tone, type Domain } from './data/feedback';
 
-const steps = [
-  { title: 'Basis', description: 'Kies de kern van je feedback over waarneembaar gedrag.' },
-  { title: 'Observaties', description: 'Verdiep met concrete observaties en eventueel een eigen voorbeeld.' },
-  { title: 'Groei', description: 'Formuleer een haalbare volgende stap voor de leerling.' },
-  { title: 'Commentaar', description: 'Lees na, pas aan en kopieer je tekst voor het rapport.' },
-];
+/** Shared transient input for the growth and comment generators. Never persisted. */
+export interface FeedbackInput { basisId: string; observationIds: string[]; example: string }
+const steps = ['Basis', 'Observaties', 'Groei', 'Commentaar'];
+const groups: [BasisGroup, string][] = [['positive', 'Positief'], ['neutral', 'Neutraal'], ['workpoint', 'Werkpunten']];
 
 export default function App() {
-  return (
-    <>
-      <a className="skip-link" href="#inhoud">Naar de inhoud</a>
-      <header className="ai-header">
-        <div className="ai-header__inner">
-          <a className="ai-header__brand" href="#inhoud" aria-label="Gedragapp — naar de inhoud">
-            <img className="ai-logo--light" src={logoLight} alt="Arcadia scholen" />
-            <img className="ai-logo--dark" src={logoDark} alt="Arcadia scholen" />
-            <span className="app-name">Gedragapp</span>
-          </a>
-          <span className="header-note">Voor leerkrachten</span>
-        </div>
-      </header>
-      <main id="inhoud">
-        <section className="intro" aria-labelledby="page-title">
-          <p className="eyebrow">Rapportcommentaar over gedrag</p>
-          <h1 id="page-title">Feedback die helpt groeien.</h1>
-          <p className="intro-lead">Van concrete observaties naar respectvolle, ontwikkelingsgerichte feedback. Gedragapp helpt je straks stap voor stap een passend rapportcommentaar op te bouwen.</p>
-          <p className="intro-note">Jij kent de leerling. Jij houdt de eindredactie.</p>
-          <a className="overview-link" href="#werkwijze">Ontdek de vier stappen <span aria-hidden="true">↓</span></a>
-        </section>
-        <section id="werkwijze" className="steps-section" aria-labelledby="steps-title">
-          <div className="section-heading">
-            <p className="eyebrow">Een heldere werkwijze</p>
-            <h2 id="steps-title">In vier stappen naar je commentaar</h2>
-            <p>Dit is de start van Gedragapp. De interactieve stappen worden in een volgende versie toegevoegd.</p>
-          </div>
-          <ol className="steps">
-            {steps.map((step, index) => (
-              <li className="step" key={step.title}>
-                <span className="step-number" aria-hidden="true">{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <aside className="privacy" aria-labelledby="privacy-title">
-          <span className="privacy-mark" aria-hidden="true">✓</span>
-          <div><h2 id="privacy-title">Zorgvuldig met je feedback</h2>
-            <p>Deze basisversie bewaart geen gegevens en gebruikt geen AI. De latere invoer blijft alleen tijdelijk op de pagina. Vermeld geen namen of herkenbare leerlinggegevens.</p>
-          </div>
-        </aside>
-      </main>
-      <footer className="page-footer">Gedragapp <span aria-hidden="true">·</span> Concrete woorden. Ruimte voor groei.</footer>
-    </>
-  );
+  const [step, setStep] = useState(0);
+  const [input, setInput] = useState<FeedbackInput>({ basisId: '', observationIds: [], example: '' });
+  const [tone, setTone] = useState<Tone>('positive');
+  const [error, setError] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const firstChoice = useRef<HTMLInputElement>(null);
+  const chosen = input.observationIds.map(id => observationChoices.find(choice => choice.id === id)!);
+  function navigate(next: number) {
+    if (next > 0 && !input.basisId) {
+      setError('Kies één basispunt om verder te gaan.');
+      const category = firstChoice.current?.closest('details');
+      if (category) category.open = true;
+      firstChoice.current?.focus();
+      return;
+    }
+    setStep(next);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  function toggleObservation(id: string) {
+    setInput(current => ({ ...current, observationIds: current.observationIds.includes(id)
+      ? current.observationIds.filter(value => value !== id)
+      : current.observationIds.length < 2 ? [...current.observationIds, id] : current.observationIds }));
+  }
+  return <>
+    <a className="skip-link" href="#inhoud">Naar de inhoud</a>
+    <header className="ai-header"><div className="ai-header__inner"><a className="ai-header__brand" href="#inhoud" aria-label="Gedragapp — naar de inhoud">
+      <img className="ai-logo--light" src={logoLight} alt="Arcadia scholen" /><img className="ai-logo--dark" src={logoDark} alt="Arcadia scholen" /><span className="app-name">Gedragapp</span>
+    </a><span className="header-note">Voor leerkrachten</span></div></header>
+    <main id="inhoud"><section className="intro"><p className="eyebrow">Rapportcommentaar over gedrag</p><h1>Feedback die helpt groeien.</h1><p className="intro-lead">Kies wat je zag. Bouw stap voor stap respectvolle feedback op. Jij houdt de eindredactie.</p></section>
+      <nav aria-label="Voortgang"><ol className="progress">{steps.map((title, index) => <li key={title} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{title}</li>)}</ol></nav>
+      <section className="wizard" aria-labelledby="step-title"><p className="eyebrow">Stap {step + 1} van 4</p><h2 id="step-title" tabIndex={-1} ref={heading}>{steps[step]}</h2>
+        {step === 0 && <><p>Kies één basisbouwsteen die het gedrag het best omschrijft.</p><p role="alert" id="basis-error">{error}</p>
+          {groups.map(([group, label]) => <details key={group} open><summary>{label}</summary><fieldset aria-describedby="basis-error"><legend className="sr-only">Basis — {label}</legend><div className="choices">{basisChoices.filter(choice => choice.group === group).map((choice, index) => <label className="choice" key={choice.id}>
+            <input aria-label={`${choice.label} — ${choice.description}`} ref={group === 'positive' && index === 0 ? firstChoice : undefined} type="radio" name="basis" value={choice.id} checked={input.basisId === choice.id} onChange={() => { setInput({ ...input, basisId: choice.id }); setError(''); }} /><span><strong>{choice.label}</strong><small>{choice.description}</small></span>
+          </label>)}</div></fieldset></details>)}
+        </>}
+        {step === 1 && <><p>Verdiep je feedback met maximaal twee observaties. Positief en werkpunten combineren kan.</p>
+          <aside className="selection" aria-label="Gekozen observaties"><p role="status">Gekozen ({chosen.length} van 2){chosen.length === 2 ? ' · Maximum bereikt. Verwijder eerst een keuze om een andere toe te voegen.' : ''}</p>
+            {chosen.length === 0 && <p>Nog geen observaties gekozen. Je mag deze stap overslaan.</p>}
+            <ul>{chosen.map(choice => <li key={choice.id}><span>{choice.label} <small>({choice.tone === 'positive' ? 'Positief' : 'Werkpunt'})</small></span><button type="button" onClick={() => toggleObservation(choice.id)} aria-label={`Verwijder ${choice.label}`}>Verwijder</button></li>)}</ul>
+          </aside>
+          <fieldset className="filters"><legend>Toon observaties</legend>{(['positive', 'workpoint'] as Tone[]).map(value => <label key={value}><input type="radio" name="tone" checked={tone === value} onChange={() => setTone(value)} />{value === 'positive' ? 'Positief' : 'Werkpunten'}</label>)}</fieldset>
+          {(Object.entries(domains) as [Domain, string][]).map(([domain, label]) => <details key={domain} open={domain === 'learning'}><summary>{label}</summary><div className="choices">{observationChoices.filter(choice => choice.domain === domain && choice.tone === tone).map(choice => <label className="choice" key={choice.id}>
+            <input aria-label={`${choice.label} — ${choice.description}`} type="checkbox" checked={input.observationIds.includes(choice.id)} disabled={chosen.length === 2 && !input.observationIds.includes(choice.id)} onChange={() => toggleObservation(choice.id)} /><span><strong>{choice.label}</strong><small>{choice.description}</small></span>
+          </label>)}</div></details>)}
+          <label className="example-label" htmlFor="example">Eigen voorbeeld of aanvulling (optioneel)</label><textarea id="example" rows={3} value={input.example} onChange={event => setInput({ ...input, example: event.target.value })} aria-describedby="example-hint" /><p id="example-hint">Noteer kort wat je zag. Laat namen en herkenbare details weg.</p>
+        </>}
+        {step >= 2 && <p>Deze stap wordt binnenkort toegevoegd. Je keuzes blijven beschikbaar wanneer je teruggaat.</p>}
+        <div className="navigation">{step > 0 && <button type="button" onClick={() => navigate(step - 1)}>Vorige</button>}{step < 2 && <button className="primary" type="button" onClick={() => navigate(step + 1)}>{step === 1 && !chosen.length && !input.example.trim() ? 'Overslaan' : 'Volgende'}</button>}</div>
+      </section>
+      <aside className="privacy"><div><h2>Zorgvuldig met je feedback</h2><p>Deze basisversie bewaart geen gegevens en gebruikt geen AI. Herladen wist je invoer. Vermeld geen namen of herkenbare leerlinggegevens.</p></div></aside>
+    </main><footer className="page-footer">Gedragapp · Concrete woorden. Ruimte voor groei.</footer>
+  </>;
 }
