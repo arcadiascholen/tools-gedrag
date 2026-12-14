@@ -19,6 +19,14 @@ Gebruik Node.js 24 en npm. De app gebruikt React, Vite en TypeScript. Installeer
 
 De CI in `.github/workflows/checks.yml` installeert schoon, controleert types, voert beide testsoorten uit en bouwt de app bij pull requests en pushes naar `main`. Logo's en Figtree-lettertypes worden lokaal in de build opgenomen; de startpagina heeft geen externe fontdienst nodig.
 
+## Commentaar maken
+
+Doorloop Basis, Observaties (maximaal twee, optioneel met eigen voorbeeld), Groei en Commentaar. De lokale generator gebruikt je keuzes en neemt je eigen aanvulling letterlijk over. Bekende overlap wordt beperkt; mogelijke botsingen krijgen een melding. Dit is geen volledige inhoudscontrole: jij houdt de eindredactie. Deze versie gebruikt geen AI.
+
+Je kunt de eindtekst bewerken. Teruggaan behoudt eigen tekst; gewijzigde keuzes bieden een nieuw voorstel dat je expliciet kunt bekijken, overnemen of afwijzen met ‘Eigen tekst behouden’. ‘Kopieer commentaar’ kopieert de actuele gewone tekst voor je rapport of Smartschool. Bij geweigerde klembordtoegang selecteert de app de tekst voor handmatig kopiëren.
+
+Alles staat alleen tijdelijk in het geheugen. Herladen of afsluiten wist alle invoer. ‘Volgende leerling’ wist ook keuzes, teksten en meldingen; bij een niet-gekopieerde tekst vraagt de app eerst bevestiging. Er is geen permanente opslag en er worden geen ingevoerde gegevens verstuurd.
+
 ## Automatisch online
 
 De app staat op [arcadiascholen.github.io/tools-gedrag](https://arcadiascholen.github.io/tools-gedrag/). De eerste automatische publicatie is op 14 december 2026 geverifieerd: HTTP 200 en geslaagde Chromium-controles op breed en smal scherm, inclusief logo's, lettertypes, navigatie en herladen zonder browser- of assetfouten.
