@@ -10,7 +10,6 @@ test('groeizin aanpassen, keuzes wijzigen, herstellen en overslaan', async ({ pa
   await growth.fill('Controleer je tas voor de les.');
   await page.getByRole('button', { name: 'Vorige' }).click();
   await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
-  await page.getByText('Stiptheid en organisatie', { exact: true }).click();
   await page.getByRole('checkbox', { name: /^Materiaal of opdrachten vergeten / }).check();
   await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(growth).toHaveValue('Controleer je tas voor de les.');

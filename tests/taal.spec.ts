@@ -9,7 +9,6 @@ test('toont derde-persoonskeuzes en behoudt jij-vorm en eigen tekst tot in het r
   await quiet.check();
   await page.getByRole('button', { name: 'Volgende', exact: true }).click();
   await expect(page.getByText('Je kunt positieve observaties en werkpunten combineren.', { exact: false })).toBeVisible();
-  await page.getByText('Stiptheid en organisatie', { exact: true }).click();
   const prepared = page.getByRole('checkbox', { name: 'Voorbereid — Heeft het werk georganiseerd en is voorbereid op de les.', exact: true });
   await expect(prepared.locator('..')).toContainText('Heeft het werk georganiseerd en is voorbereid op de les.');
   await prepared.scrollIntoViewIfNeeded();

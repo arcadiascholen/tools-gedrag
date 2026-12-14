@@ -13,6 +13,7 @@ export default function App() {
   const [step, setStep] = useState(0);
   const [input, setInput] = useState<FeedbackInput>({ basisId: '', observationIds: [], example: '' });
   const [tone, setTone] = useState<Tone>('positive');
+  const [closedDomains, setClosedDomains] = useState<Partial<Record<Domain, boolean>>>({});
   const [error, setError] = useState('');
   // null means untouched: derive the latest suggestion without overwriting edits.
   const [growthOverride, setGrowthOverride] = useState<string | null>(null);
@@ -74,6 +75,7 @@ export default function App() {
     setGrowthOverride(null); setAcceptedSuggestion(''); setCommentOverride(null);
     setReviewedInput(''); setShowProposal(false); setCopiedText(null); setCopyState('idle');
     setConfirmReset(false); setError(''); setTone('positive'); navigate(0);
+    setClosedDomains({});
   }
   function toggleObservation(id: string) {
     setInput(current => ({ ...current, observationIds: current.observationIds.includes(id)
@@ -99,7 +101,10 @@ export default function App() {
             <ul>{chosen.map(choice => <li key={choice.id}><span>{choice.label} <small>({choice.tone === 'positive' ? 'Positief' : 'Werkpunt'})</small></span><button type="button" onClick={() => toggleObservation(choice.id)} aria-label={`Verwijder ${choice.label}`}>Verwijder</button></li>)}</ul>
           </aside>
           <fieldset className="filters"><legend>Toon observaties</legend>{(['positive', 'workpoint'] as Tone[]).map(value => <label key={value}><input type="radio" name="tone" checked={tone === value} onChange={() => setTone(value)} />{value === 'positive' ? 'Positief' : 'Werkpunten'}</label>)}</fieldset>
-          {(Object.entries(domains) as [Domain, string][]).map(([domain, label]) => <details key={domain} open={domain === 'learning'}><summary>{label}</summary><div className="choices">{observationChoices.filter(choice => choice.domain === domain && choice.tone === tone).map(choice => <label className="choice" key={choice.id}>
+          {(Object.entries(domains) as [Domain, string][]).map(([domain, label]) => <details key={domain} open={!closedDomains[domain]} onToggle={event => {
+            const closed = !event.currentTarget.open;
+            setClosedDomains(current => Boolean(current[domain]) === closed ? current : { ...current, [domain]: closed });
+          }}><summary>{label}</summary><div className="choices">{observationChoices.filter(choice => choice.domain === domain && choice.tone === tone).map(choice => <label className="choice" key={choice.id}>
             <input aria-label={`${choice.label} — ${choice.description}`} type="checkbox" checked={input.observationIds.includes(choice.id)} disabled={chosen.length === 2 && !input.observationIds.includes(choice.id)} onChange={() => toggleObservation(choice.id)} /><span><strong>{choice.label}</strong><small>{choice.description}</small></span>
           </label>)}</div></details>)}
           <label className="example-label" htmlFor="example">Eigen voorbeeld of aanvulling (optioneel)</label><textarea id="example" rows={3} value={input.example} onChange={event => setInput({ ...input, example: event.target.value })} aria-describedby="example-hint" /><p id="example-hint">Noteer kort wat je zag. Laat namen en herkenbare details weg.</p>

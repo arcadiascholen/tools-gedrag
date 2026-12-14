@@ -1,5 +1,63 @@
 import { test, expect } from '@playwright/test';
 
+test('alle observatiedomeinen openen en bewaren alleen binnen dezelfde leerling de inklapkeuze', async ({ page }) => {
+  await page.goto('./');
+  const start = async () => {
+    await page.getByRole('radio', { name: /^Respect / }).check();
+    await page.getByRole('button', { name: 'Volgende' }).click();
+  };
+  const categories = page.locator('.wizard details');
+  const expectAllOpen = async () => {
+    await expect(categories).toHaveCount(4);
+    for (const category of await categories.all()) {
+      await expect(category).toHaveAttribute('open', '');
+      await expect(category.getByRole('checkbox').first()).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  };
+  await start();
+  await expectAllOpen();
+  await page.screenshot({ path: `test-results/alle-observaties-positief-${test.info().project.name}.png`, fullPage: true });
+  await page.getByRole('checkbox', { name: /^Vlot samenwerken / }).check();
+  const summary = page.getByText('Samenwerken en sociale vaardigheden', { exact: true });
+  await summary.press('Enter');
+  await expect(categories.nth(1)).not.toHaveAttribute('open');
+  await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
+  await expect(categories.nth(1)).not.toHaveAttribute('open');
+  await expect(page.getByRole('button', { name: 'Verwijder Vlot samenwerken' })).toBeVisible();
+  await page.getByRole('checkbox', { name: /^Afleiding / }).check();
+  await expect(page.getByRole('checkbox', { name: /^Uitgestelde start / })).toBeDisabled();
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('button', { name: 'Vorige' }).click();
+  await expect(categories.nth(1)).not.toHaveAttribute('open');
+  await expect(page.getByRole('checkbox', { name: /^Afleiding / })).toBeChecked();
+  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await expect(categories.nth(1)).not.toHaveAttribute('open');
+  await page.getByRole('button', { name: 'Verwijder Vlot samenwerken' }).click();
+  await expect(page.getByRole('checkbox', { name: /^Uitgestelde start / })).toBeEnabled();
+  await summary.press('Space');
+  await expectAllOpen();
+  await page.screenshot({ path: `test-results/alle-observaties-werkpunten-${test.info().project.name}.png`, fullPage: true });
+  await summary.press('Enter');
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('button', { name: 'Volgende leerling' }).click();
+  await page.getByRole('button', { name: 'Alles wissen' }).click();
+  await start();
+  await expectAllOpen();
+  await expect(page.getByRole('status')).toHaveText('Gekozen (0 van 2)');
+  await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
+  await expectAllOpen();
+  await summary.press('Enter');
+  await page.reload();
+  await start();
+  await expectAllOpen();
+  await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
+  await expectAllOpen();
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
 test('basis en observaties werken met toetsenbord en tijdelijk geheugen', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -13,8 +71,9 @@ test('basis en observaties werken met toetsenbord en tijdelijk geheugen', async 
   await basis.press('Space');
   await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page.getByRole('heading', { name: 'Observaties', exact: true })).toBeFocused();
-  await page.getByText('Samenwerken en sociale vaardigheden', { exact: true }).press('Enter');
   await expect(page.getByRole('checkbox', { name: /^Vlot samenwerken / })).toBeVisible();
+  await page.getByText('Samenwerken en sociale vaardigheden', { exact: true }).press('Enter');
+  await expect(page.getByRole('checkbox', { name: /^Vlot samenwerken / })).toBeHidden();
   await page.getByText('Samenwerken en sociale vaardigheden', { exact: true }).press('Enter');
   const first = page.getByRole('checkbox', { name: /^Zelfstandig starten / });
   await first.focus(); await first.press('Space');

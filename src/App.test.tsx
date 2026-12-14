@@ -4,6 +4,42 @@ import App from './App';
 
 function start() { render(<App />); fireEvent.click(screen.getByRole('radio', { name: /^Respect / })); fireEvent.click(screen.getByRole('button', { name: 'Volgende' })); }
 describe('Feedback invoeren', () => {
+  it('opent alle observatiedomeinen bij beide filters en bewaart bewuste inklapkeuzes bij teruggaan', () => {
+    start();
+    const categories = () => Array.from(document.querySelectorAll('details'));
+    expect(categories()).toHaveLength(4);
+    expect(categories().every(category => category.open)).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Werkpunten' }));
+    expect(categories().every(category => category.open)).toBe(true);
+    const category = categories()[1];
+    category.open = false;
+    fireEvent(category, new Event('toggle'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Positief' }));
+    expect(categories()[1].open).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
+    expect(categories()[1].open).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    expect(categories()[1].open).toBe(false);
+    const reopened = categories()[1];
+    reopened.open = true;
+    fireEvent(reopened, new Event('toggle'));
+    expect(categories().every(category => category.open)).toBe(true);
+  });
+  it('opent alle observatiedomeinen opnieuw voor een volgende leerling', () => {
+    start();
+    const category = document.querySelector('details')!;
+    category.open = false;
+    fireEvent(category, new Event('toggle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende leerling' }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Respect / }));
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+    expect(Array.from(document.querySelectorAll('details')).every(category => category.open)).toBe(true);
+  });
   it('zet navigatiefocus meteen en verplaatst die niet opnieuw bij tekstwijzigingen', () => {
     start();
     expect(screen.getByRole('heading', { name: 'Observaties' })).toHaveFocus();

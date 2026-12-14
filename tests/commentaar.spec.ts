@@ -11,7 +11,6 @@ test('volledige commentaarflow behoudt eigen tekst en wist pas na bevestiging', 
   await page.goto('./');
   await page.getByRole('radio', { name: /^Afspraken nakomen / }).press('Space');
   await page.getByRole('button', { name: 'Volgende' }).press('Enter');
-  await page.getByText('Respect en discipline', { exact: true }).press('Enter');
   await page.getByRole('checkbox', { name: /^Afspraken naleven / }).press('Space');
   await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
   await page.getByRole('checkbox', { name: /^Herinnering aan afspraken / }).check();
