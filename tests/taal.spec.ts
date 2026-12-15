@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('toont derde-persoonskeuzes en behoudt jij-vorm en eigen tekst tot in het rapport', async ({ page }) => {
   await page.goto('./');

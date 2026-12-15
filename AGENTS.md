@@ -46,7 +46,7 @@ De projectinstellingen staan in `.codex/config.toml`; uitleg en beperkingen in `
 
 - Gebruik React met Vite en TypeScript voor de interactieve webapp. Houd bouwsteengegevens, tekstgeneratie en schermen apart.
 - Gebruik `design-system/README.md`, de bestaande tokens, componenten en Arcadia-logo's. Maak de vier stappen bruikbaar op computer, tablet en smartphone, met bediening via toetsenbord en duidelijke focus en statusmeldingen.
-- De basisversie stelt teksten lokaal samen. Voorzie een vervangbare generator, zodat AI later op dezelfde gestructureerde invoer kan aansluiten. Voeg nog geen AI-dienst of schijnbaar werkende AI-knoppen toe.
+- De lokale generator blijft terugval. Stap 4 start automatisch AI na geldige proefcode en Turnstile; dezelfde inhoud opnieuw openen start geen extra aanvraag. Handmatige tekst blijft behouden en vraagt expliciete voorstelkeuze bij gewijzigde bronnen. Fouten vragen expliciet opnieuw proberen. `CommentSession` beheert deze afspraken, annulering en exact versieherstel in paginageheugen; toon en lengte bouwen hier later op voort.
 
 ### Gegevens en AI-uitbreiding
 
@@ -56,7 +56,7 @@ De projectinstellingen staan in `.codex/config.toml`; uitleg en beperkingen in `
 - AI-keuze voor #10–#13: OpenAI Responses API, `gpt-6-luna`, Standard, via gratis Cloudflare Worker; persoonlijk project van Karolien. Volg `docs/ai-keuzes.md` voor actuele broncontrole, configuratie, verwerking en grenzen. De schrijfkwaliteit moet eerst met de bestaande voorbeeldset en een begrensde echte aanvraag worden geëvalueerd; geen automatische duurdere fallback.
 - Budgetbewaking: reserveer atomair 0,001 USD per poging, maximaal 5.000 per maand en 500 per dag UTC, 4 gelijktijdig, time-out 25 seconden, geen automatische retries. Volledige providerinvoer maximaal 2.000 tokens, betaalde uitvoer inclusief redeneertokens maximaal 1.000. Bij onzekere tokenbegrenzing of ontbrekende budgetbewaker geen betaalde aanvraag. Prijs/modelwijzigingen vóór livegang herberekenen. Geen betaalde Cloudflare-upgrade zonder nieuwe afspraak.
 - AI-proef via gedeelde proefcode (alleen serverhash), kortlevend ondertekend token alleen in paginageheugen en server-side Turnstilevalidatie. CORS is geen toegangsbeveiliging. Durable Object bewaakt globale limieten; aanvullende misbruiklimieten volgens `docs/ai-keuzes.md`.
-- Geheimen alleen in server-/deploymentsecretbeheer. Gebruik `store: false`, geen inhoudslogging, inhoudscaches, gesprekken of background mode; de gewone OpenAI-configuratie garandeert geen nulbewaring (misbruiklogs en tijdelijke modelcache). Geen EU-only-belofte. Bij limiet, fout of ontbrekende configuratie blijft de lokale generator bruikbaar. De huidige app heeft nog geen AI-aanroepen.
+- Geheimen alleen in server-/deploymentsecretbeheer. Gebruik `store: false`, geen inhoudslogging, inhoudscaches, gesprekken of background mode; de gewone OpenAI-configuratie garandeert geen nulbewaring (misbruiklogs en tijdelijke modelcache). Geen EU-only-belofte. Bij limiet, fout of ontbrekende configuratie blijft de lokale generator bruikbaar.
 
 ### Publicatie en commando's
 
@@ -68,7 +68,7 @@ De projectinstellingen staan in `.codex/config.toml`; uitleg en beperkingen in `
 
 ### AI-server (#10)
 
-- Servercode staat in `server/`, het gedeelde contract in `src/ai-contract.ts` en de asynchrone clientadapter in `src/ai-client.ts`. De huidige schermen gebruiken die adapter nog niet; #11 sluit de bediening aan. Lees `docs/ai-server.md` voor installatie en resterende liveverificatie.
+- Servercode staat in `server/`, het gedeelde contract in `src/ai-contract.ts` en de asynchrone clientadapter in `src/ai-client.ts`. `use-ai-comment.ts`, `comment-session.ts` en `AiAccess.tsx` sluiten stap 4 aan. Lees `docs/ai-server.md` voor installatie en liveverificatie. Reguliere browsertests gebruiken `tests/fixtures.ts` met gesimuleerde externe diensten; geen echte betaalde aanvragen in CI.
 - Geverifieerde servercommando's: `npm run typecheck:server`, `npm run worker:build` (uitsluitend lokale dry-run), daarna `npm run test:server` (Miniflare met gesimuleerde externe diensten). `worker:deploy` is met de echte Cloudflare-account uitgevoerd; `worker:dev` is geconfigureerd maar nog niet afzonderlijk uitgevoerd. Echte begrensde serveraanvragen met fictieve observaties zijn bevestigd. De frontend-widgetflow volgt in #11; zie ook `docs/ai-evaluatie.md` voor modelbeperkingen.
 - `wrangler.jsonc` bevat nu `AI_ENABLED=true` voor de geconfigureerde proefserver; `false` is de uitschakeloptie en hoort bij een ongeconfigureerde nieuwe installatie. `.github/workflows/ai-server.yml` publiceert uitsluitend handmatig vanaf main, na servercontroles en met beperkte deploymentsecrets. Geen echte provideroproepen in reguliere CI. Server, publieke Turnstile-sitekey en liveverificatie staan in `docs/ai-server.md`.
 - De server telt de volledige identieke modelinvoer via de officiële OpenAI-inputtokensroute en genereert alleen na een geldige telling binnen de afgesproken grens. `reasoning.effort:none`, geen tools, geen automatische retry. Een niet-ondersteunde telling blokkeert generatie.

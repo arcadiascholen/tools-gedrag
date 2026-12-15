@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('alle observatiedomeinen openen en bewaren alleen binnen dezelfde leerling de inklapkeuze', async ({ page }) => {
   await page.goto('./');

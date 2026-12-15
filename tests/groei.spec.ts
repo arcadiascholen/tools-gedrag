@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('groeizin aanpassen, keuzes wijzigen, herstellen en overslaan', async ({ page }) => {
   await page.goto('./');
@@ -8,7 +8,7 @@ test('groeizin aanpassen, keuzes wijzigen, herstellen en overslaan', async ({ pa
   const growth = page.getByRole('textbox', { name: 'Groeizin' });
   await expect(growth).toHaveValue('Blijf respectvol luisteren en reageren.');
   await growth.fill('Controleer je tas voor de les.');
-  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
   await page.getByRole('checkbox', { name: /^Materiaal of opdrachten vergeten / }).check();
   await page.getByRole('button', { name: 'Volgende' }).click();
@@ -25,7 +25,7 @@ test('groeizin aanpassen, keuzes wijzigen, herstellen en overslaan', async ({ pa
   await growth.fill('');
   await page.getByRole('button', { name: 'Zonder groeizin doorgaan' }).click();
   await expect(page.getByRole('heading', { name: 'Commentaar', exact: true })).toBeFocused();
-  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await expect(growth).toHaveValue('');
   await page.reload();
   await page.getByRole('radio', { name: /^Respect / }).check();

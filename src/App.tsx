@@ -4,6 +4,8 @@ import logoDark from '../design-system/assets/Logos/arcadia-logo-dark.svg';
 import { basisChoices, observationChoices, domains, type BasisGroup, type Tone, type Domain } from './data/feedback';
 import { suggestGrowth } from './growth';
 import { generateComment, type FeedbackInput } from './generator';
+import { useAiComment } from './use-ai-comment';
+import { AiAccess } from './AiAccess';
 
 /** Shared transient input for the growth and comment generators. Never persisted. */
 const steps = ['Basis', 'Observaties', 'Groei', 'Commentaar'];
@@ -23,14 +25,14 @@ export default function App() {
   const changedProposal = growthOverride !== null && acceptedSuggestion !== proposal;
   const generated = generateComment({ ...input, growth: growthText });
   const signature = JSON.stringify({ ...input, growth: growthText });
-  const [commentOverride, setCommentOverride] = useState<string | null>(null);
-  const [reviewedInput, setReviewedInput] = useState('');
-  const [showProposal, setShowProposal] = useState(false);
+  const { session, state: ai, stale } = useAiComment(signature, generated.text, step === 3);
   const [copiedText, setCopiedText] = useState<string | null>(null);
-  const [copyState, setCopyState] = useState<'idle' | 'copying' | 'success' | 'fallback'>('idle');
+  type CopyStatus = 'idle' | 'copying' | 'success' | 'fallback';
+  const [copyEvent, setCopyEvent] = useState<{ status: CopyStatus; text: string }>({ status: 'idle', text: '' });
   const [confirmReset, setConfirmReset] = useState(false);
-  const comment = commentOverride ?? generated.text;
-  const stale = commentOverride !== null && reviewedInput !== signature;
+  const comment = ai.text;
+  const copyState = copyEvent.text === comment ? copyEvent.status : 'idle';
+  const setCopyState = (status: CopyStatus) => setCopyEvent({ status, text: comment });
   const commentField = useRef<HTMLTextAreaElement>(null);
   const copyAttempt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -52,7 +54,6 @@ export default function App() {
       return;
     }
     setStep(next);
-    setShowProposal(false);
   }
   async function copyComment() {
     const attempt = ++copyAttempt.current;
@@ -61,10 +62,10 @@ export default function App() {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(text);
-      if (attempt !== copyAttempt.current) return;
+      if (attempt !== copyAttempt.current || session.snapshot().text !== text) return;
       setCopiedText(text); setCopyState('success');
     } catch {
-      if (attempt !== copyAttempt.current) return;
+      if (attempt !== copyAttempt.current || session.snapshot().text !== text) return;
       setCopyState('fallback');
       commentField.current?.focus(); commentField.current?.select();
     }
@@ -72,8 +73,8 @@ export default function App() {
   function reset() {
     copyAttempt.current++;
     setInput({ basisId: '', observationIds: [], example: '' });
-    setGrowthOverride(null); setAcceptedSuggestion(''); setCommentOverride(null);
-    setReviewedInput(''); setShowProposal(false); setCopiedText(null); setCopyState('idle');
+    setGrowthOverride(null); setAcceptedSuggestion(''); session.reset();
+    setCopiedText(null); setCopyState('idle');
     setConfirmReset(false); setError(''); setTone('positive'); navigate(0);
     setClosedDomains({});
   }
@@ -114,22 +115,30 @@ export default function App() {
           <p id="growth-hint">Je eigen tekst blijft behouden wanneer je teruggaat.</p>
           {changedProposal && <aside className="selection" aria-label="Nieuw groeivoorstel"><p role="status">Je keuzes zijn gewijzigd. Je eigen groeizin is behouden.</p><p>{proposal}</p><button type="button" onClick={() => setGrowthOverride(null)}>Nieuw voorstel gebruiken</button></aside>}
           {!growthText.trim() && <><p role="status">De groeizin is leeg. Herstel een voorstel of ga bewust zonder groeizin door.</p><button type="button" onClick={() => setGrowthOverride(null)}>Voorstel herstellen</button></>}
+          <p className="ai-notice">In de volgende stap maakt AI automatisch je commentaar zodra je proefcode actief is. Je keuzes, eigen aanvulling en groeizin gaan daarvoor naar Cloudflare en OpenAI. Zonder AI-toegang krijg je een lokaal voorstel. <a href="#ai-uitleg">Meer over AI en je gegevens</a>.</p>
         </>}
         {step === 3 && <><p>Lees je commentaar na en pas het aan voordat je het gebruikt.</p>
+          {!ai.authorized && <AiAccess onAuthorized={token => session.authorize(token)} />}
+          <section className="ai-state" aria-label="Tekstvoorstel" aria-busy={ai.status === 'loading'}>
+            <p role="status">{ai.status === 'loading' ? ai.proposalLoading ? 'AI maakt een nieuw voorstel. Je eigen tekst blijft behouden…' : 'AI schrijft je commentaar… Je kunt de huidige tekst blijven bewerken.' : ai.status === 'error' ? ai.error === 'limit' ? 'De AI-gebruikslimiet is bereikt. Je huidige tekst blijft behouden.' : ai.error === 'unauthorized' ? 'Je AI-toegang is verlopen. Open de toegang opnieuw; je tekst blijft behouden.' : ai.error === 'interrupted' ? 'De AI-aanvraag is onderbroken. Je tekst blijft behouden; probeer opnieuw als je dat wilt.' : 'AI kon nu geen passend voorstel maken. Je huidige tekst blijft behouden.' : ai.source === 'ai' ? 'AI-voorstel klaar. Controleer zelf de inhoud.' : ai.source === 'manual' ? 'Je eigen tekst is behouden.' : 'Lokaal voorstel: deze tekst is zonder AI samengesteld.'}</p>
+            {ai.status === 'error' && <button type="button" disabled={!ai.authorized} onClick={() => session.retry()}>Opnieuw proberen</button>}
+            {(ai.status === 'error' || ai.source === 'ai') && <button type="button" onClick={() => session.useLocal()}>Lokaal voorstel gebruiken</button>}
+            <button type="button" disabled={!ai.previous || ai.status === 'loading'} onClick={() => session.restore()}>Vorige versie herstellen</button>
+          </section>
           <aside className="selection" aria-label="Samenvatting"><h3>Je gekozen inhoud</h3><ul><li>{basisChoices.find(choice => choice.id === input.basisId)?.label}</li>{chosen.map(choice => <li key={choice.id}>{choice.label}</li>)}</ul>{input.example.trim() && <p>Eigen aanvulling: {input.example}</p>}<p>Groeizin: {growthText || 'Geen groeizin'}</p></aside>
           {generated.omitted.length > 0 && <p>Herhaling beperkt: {generated.omitted.join(', ')} is al in een andere bouwsteen verwerkt.</p>}
           <aside aria-label="Inhoudscontrole"><p>Dit hulpmiddel herkent alleen bekende overlappingen en mogelijke tegenstrijdigheden. Controleer zelf de volledige inhoud.</p>{generated.warnings.map(warning => <p role="status" key={warning.ids.join('-')}>Mogelijke tegenstrijdigheid: {warning.reason} Ga terug om je keuzes te wijzigen of behoud ze bewust en verduidelijk je commentaar.</p>)}</aside>
-          {stale && <aside className="selection"><p role="status">Je keuzes zijn gewijzigd. Je eigen commentaar is behouden en kan verouderd zijn.</p><button type="button" onClick={() => setShowProposal(true)}>Nieuw voorstel bekijken</button>
-            {showProposal && <><h3>Nieuw voorstel</h3><p style={{ whiteSpace: 'pre-wrap' }}>{generated.text}</p><button type="button" onClick={() => { setCommentOverride(null); setReviewedInput(signature); setShowProposal(false); setCopyState('idle'); }}>Nieuw voorstel overnemen</button></>}
-            <button type="button" onClick={() => { setReviewedInput(signature); setShowProposal(false); }}>Eigen tekst behouden</button></aside>}
-          <label className="example-label" htmlFor="comment">Rapportcommentaar</label><textarea id="comment" ref={commentField} rows={10} value={comment} onChange={event => { setCommentOverride(event.target.value); if (commentOverride === null) setReviewedInput(signature); setCopyState('idle'); copyAttempt.current++; }} />
+          {(stale || ai.proposal !== null) && <aside className="selection">{stale && <><p role="status">Je keuzes zijn gewijzigd. Je eigen commentaar is behouden en kan verouderd zijn.</p><button type="button" disabled={ai.status === 'loading'} onClick={() => session.preview()}>Nieuw voorstel bekijken</button></>}
+            {ai.proposal !== null && <><h3>Nieuw voorstel</h3><p style={{ whiteSpace: 'pre-wrap' }}>{ai.proposal}</p><button type="button" onClick={() => { session.accept(); setCopyState('idle'); }}>Nieuw voorstel overnemen</button></>}
+            <button type="button" onClick={() => session.keep()}>Eigen tekst behouden</button></aside>}
+          <label className="example-label" htmlFor="comment">Rapportcommentaar</label><textarea id="comment" ref={commentField} rows={10} value={comment} onChange={event => { session.edit(event.target.value); setCopyState('idle'); copyAttempt.current++; }} />
           <div className="navigation"><button className="primary" type="button" disabled={!comment.trim() || copyState === 'copying'} onClick={copyComment}>Kopieer commentaar</button><button type="button" onClick={() => { if (comment.trim() && copiedText !== comment) setConfirmReset(true); else reset(); }}>Volgende leerling</button></div>
           <p role="status">{copyState === 'success' && copiedText === comment ? 'Commentaar gekopieerd.' : copyState === 'copying' ? 'Bezig met kopiëren…' : copyState === 'fallback' ? 'Automatisch kopiëren lukt niet. De tekst is geselecteerd. Gebruik Ctrl+C (Windows) of Command+C (Mac), of houd de tekst ingedrukt en kies Kopieer.' : ''}</p>
           {confirmReset && <section role="group" aria-label="Invoer wissen"><p role="alert">Dit commentaar is nog niet gekopieerd. Wil je alle invoer en tekst weggooien?</p><button type="button" autoFocus onClick={reset}>Alles wissen</button><button type="button" onClick={() => setConfirmReset(false)}>Verder bewerken</button></section>}
         </>}
         <div className="navigation">{step > 0 && <button type="button" onClick={() => navigate(step - 1)}>Vorige</button>}{step < 3 && <button className="primary" type="button" onClick={() => navigate(step + 1)}>{step === 2 && !growthText.trim() ? 'Zonder groeizin doorgaan' : step === 1 && !chosen.length && !input.example.trim() ? 'Overslaan' : 'Volgende'}</button>}</div>
       </section>
-      <aside className="privacy"><div><h2>Zorgvuldig met je feedback</h2><p>Deze basisversie bewaart geen gegevens en gebruikt geen AI. Herladen wist je invoer. Vermeld geen namen of herkenbare leerlinggegevens.</p></div></aside>
+      <aside className="privacy"><div><h2>Zorgvuldig met je feedback</h2><p>Je invoer en tekstversies blijven alleen op deze pagina. Herladen wist ze. Vermeld geen namen of herkenbare leerlinggegevens.</p><details id="ai-uitleg"><summary>Hoe AI je gegevens verwerkt</summary><p>Met een actieve proefcode verstuurt stap 4 je gekozen gedrag, aanvulling en groeizin via Cloudflare naar OpenAI. Bij een gevraagde herschrijving gaat ook je actuele tekst mee. De app bewaart geen feedback op de server; technische gebruikstellers bewaken de kosten. OpenAI kan inhoud tijdelijk bewaren voor misbruikcontrole, doorgaans tot 30 dagen. Dit is geen garantie op nulbewaring. Lees elke AI-tekst zelf na.</p><p>Zonder AI-toegang kun je de lokale tekst blijven gebruiken. Je AI-toegang blijft maximaal één uur in het geheugen van deze pagina en wordt niet op je toestel opgeslagen.</p></details></div></aside>
     </main><footer className="page-footer">Gedragapp · Concrete woorden. Ruimte voor groei.</footer>
   </>;
 }

@@ -1,10 +1,10 @@
 # Gedragapp
 
-## AI-server in voorbereiding
+## Automatisch AI-commentaar
 
-De serveraansluiting is geconfigureerd en gepubliceerd; echte aanvragen met fictieve observaties zijn gecontroleerd, naast de gesimuleerde integratietests. De huidige schermen doen nog geen AI-aanvragen: de AI-knop en proefcodeflow volgen in #11. Zie [de installatiehandleiding](docs/ai-server.md), [de inhoudelijke beoordeling](docs/ai-evaluatie.md) en [de bevestigde AI-keuzes](docs/ai-keuzes.md).
+Stap 4 genereert automatisch met AI zodra je proefcode en de echte Turnstilecontrole toegang geven. Je hoeft geen aparte genereerknop te gebruiken. De toegang blijft maximaal één uur in paginageheugen. Zonder toegang blijft het lokale voorstel bruikbaar. Zie [de installatiehandleiding](docs/ai-server.md), [de inhoudelijke beoordeling](docs/ai-evaluatie.md) en [de bevestigde AI-keuzes](docs/ai-keuzes.md).
 
-Een Nederlandstalige webapp voor concrete, respectvolle en ontwikkelingsgerichte rapportcommentaren over gedrag. De eerste basis toont de werkwijze in vier stappen; de interactieve wizard volgt later. De app bewaart geen gegevens en doet geen AI-aanroepen.
+Een Nederlandstalige webapp voor concrete, respectvolle en ontwikkelingsgerichte rapportcommentaren over gedrag, met vier interactieve stappen en eigen eindredactie door de leerkracht.
 
 ## Lokaal werken aan de app
 
@@ -25,11 +25,15 @@ De CI in `.github/workflows/checks.yml` installeert schoon, controleert types, v
 
 ## Commentaar maken
 
-Doorloop Basis, Observaties (maximaal twee, optioneel met eigen voorbeeld), Groei en Commentaar. De lokale generator gebruikt je keuzes en neemt je eigen aanvulling letterlijk over. Bekende overlap wordt beperkt; mogelijke botsingen krijgen een melding. Dit is geen volledige inhoudscontrole: jij houdt de eindredactie. Deze versie gebruikt geen AI.
+Doorloop Basis, Observaties (maximaal twee, optioneel met eigen voorbeeld), Groei en Commentaar. De lokale generator gebruikt je keuzes en neemt je eigen aanvulling letterlijk over. Met AI-toegang wordt dit voorstel automatisch herschreven tot een coachende alinea. Bekende overlap en mogelijke botsingen krijgen een melding. Dit is geen volledige inhoudscontrole: lees ook AI-uitvoer zelf na.
 
 Je kunt de eindtekst bewerken. Teruggaan behoudt eigen tekst; gewijzigde keuzes bieden een nieuw voorstel dat je expliciet kunt bekijken, overnemen of afwijzen met ‘Eigen tekst behouden’. ‘Kopieer commentaar’ kopieert de actuele gewone tekst voor je rapport of Smartschool. Bij geweigerde klembordtoegang selecteert de app de tekst voor handmatig kopiëren.
 
-Alles staat alleen tijdelijk in het geheugen. Herladen of afsluiten wist alle invoer. ‘Volgende leerling’ wist ook keuzes, teksten en meldingen; bij een niet-gekopieerde tekst vraagt de app eerst bevestiging. Er is geen permanente opslag en er worden geen ingevoerde gegevens verstuurd.
+Dezelfde inhoud opnieuw openen start geen extra AI-aanvraag. Nieuwe bronkeuzes geven alleen automatisch een nieuw voorstel als de eindtekst niet handmatig is aangepast. Een fout bewaart de tekst en biedt ‘Opnieuw proberen’, zonder automatische herhaling. ‘Lokaal voorstel gebruiken’ blijft beschikbaar. ‘Vorige versie herstellen’ haalt exact de tekst vóór de laatste succesvolle vervanging terug en start zelf geen aanvraag. Een laat antwoord na typen, teruggaan of reset wordt genegeerd.
+
+Invoer, versies en het tijdelijke toegangstoken staan alleen in het paginageheugen. Herladen of afsluiten wist ze. ‘Volgende leerling’ wist keuzes, teksten en versies; bij een niet-gekopieerde tekst vraagt de app eerst bevestiging. De AI-toegang blijft binnen dezelfde pagina geldig voor een volgende leerling. Geen localStorage, sessionStorage of leerlingdatabase.
+
+Vóór stap 4 staat de uitleg over externe verwerking: met actieve toegang gaan keuzes, eigen aanvulling en groei via Cloudflare naar OpenAI; bij expliciet herschrijven gaat ook de actuele eindtekst mee. De app bewaart geen feedback op de server. Technische tellers bewaken het gebruik. OpenAI kan inhoud tijdelijk bewaren voor misbruikcontrole; dit is geen nulbewaringsgarantie. Gebruik geen namen of herkenbare leerlinggegevens. Gewone tests simuleren externe diensten en veroorzaken geen AI-kosten.
 
 ## Automatisch online
 
