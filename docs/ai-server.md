@@ -1,7 +1,7 @@
 # AI-server: installatie en verificatie
 
 ## Stand van uitvoering (#10)
-Servercode, asynchrone clientadapter, lokale Cloudflare-tests en een deploymentworkflow zijn voorbereid. De huidige schermen gebruiken alleen de lokale generator; de AI-knop volgt in #11. Accounts en geheimen ontbreken nog. Daarom zijn productiepublicatie, een echte modelaanroep en inhoudelijke beoordeling van echte modeluitvoer nog niet uitgevoerd. Issue #10 blijft open totdat die controles klaar zijn.
+Servercode, asynchrone clientadapter, lokale Cloudflare-tests en een deploymentworkflow zijn voorbereid. De huidige schermen gebruiken alleen de lokale generator; de AI-knop volgt in #11. Karolien heeft op 15 december 2026 een Cloudflare-account gekoppeld. De server is met `AI_ENABLED=false` gepubliceerd op `https://gedragapp-ai.gedragapp.workers.dev` (versie `3d783caa-3c87-4045-a107-cb59ad745101`). Er is geen betaalde OpenAI-aanvraag gedaan. OpenAI-project/facturatie, Turnstile en servergeheimen moeten nog worden ingesteld. Een echte modelaanroep en inhoudelijke beoordeling van echte uitvoer ontbreken nog; issue #10 blijft open. De eerste publieke controle gaf direct na het aanmaken van het workers.dev-adres een TLS-fout; bereikbaarheid moet na propagatie opnieuw worden bevestigd.
 
 ## Accounts en configuratie
 1. Maak een gratis [Cloudflare-account](https://dash.cloudflare.com/sign-up) en een persoonlijk [OpenAI API-project](https://platform.openai.com/) met facturatie aan. Stel de afgesproken limieten uit `ai-keuzes.md` in. Een ChatGPT-abonnement betaalt geen API-aanvragen. Deel geen sleutels in chat of GitHub.
