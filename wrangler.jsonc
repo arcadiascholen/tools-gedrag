@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gedragapp-ai",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": {
+    "AI_ENABLED": "true",
+    "ALLOWED_ORIGIN": "https://arcadiascholen.github.io",
+    "TURNSTILE_HOSTNAME": "arcadiascholen.github.io"
+  },
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "BudgetGuard" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BudgetGuard"] }]
+}

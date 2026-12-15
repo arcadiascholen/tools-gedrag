@@ -1,0 +1,5 @@
+# Copy to .dev.vars locally. Leave real secrets out of Git and chat.
+OPENAI_API_KEY=
+TURNSTILE_SECRET=
+ACCESS_CODE_HASH=
+TOKEN_SECRET=

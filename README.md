@@ -1,5 +1,9 @@
 # Gedragapp
 
+## AI-server in voorbereiding
+
+De serveraansluiting is geconfigureerd en gepubliceerd; echte aanvragen met fictieve observaties zijn gecontroleerd, naast de gesimuleerde integratietests. De huidige schermen doen nog geen AI-aanvragen: de AI-knop en proefcodeflow volgen in #11. Zie [de installatiehandleiding](docs/ai-server.md), [de inhoudelijke beoordeling](docs/ai-evaluatie.md) en [de bevestigde AI-keuzes](docs/ai-keuzes.md).
+
 Een Nederlandstalige webapp voor concrete, respectvolle en ontwikkelingsgerichte rapportcommentaren over gedrag. De eerste basis toont de werkwijze in vier stappen; de interactieve wizard volgt later. De app bewaart geen gegevens en doet geen AI-aanroepen.
 
 ## Lokaal werken aan de app

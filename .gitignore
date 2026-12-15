@@ -17,6 +17,10 @@ test-results/
 
 # Geheimen en lokale instellingen
 .env
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
 .env.*
 !.env.example
 .claude/settings.local.json
