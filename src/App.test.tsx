@@ -6,7 +6,7 @@ function start() { render(<App />); fireEvent.click(screen.getByRole('radio', { 
 describe('Feedback invoeren', () => {
   it('opent alle observatiedomeinen bij beide filters en bewaart bewuste inklapkeuzes bij teruggaan', () => {
     start();
-    const categories = () => Array.from(document.querySelectorAll('details'));
+    const categories = () => Array.from(document.querySelectorAll<HTMLDetailsElement>('.wizard details'));
     expect(categories()).toHaveLength(4);
     expect(categories().every(category => category.open)).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: 'Werkpunten' }));
@@ -38,7 +38,7 @@ describe('Feedback invoeren', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Volgende leerling' }));
     fireEvent.click(screen.getByRole('radio', { name: /^Respect / }));
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
-    expect(Array.from(document.querySelectorAll('details')).every(category => category.open)).toBe(true);
+    expect(Array.from(document.querySelectorAll<HTMLDetailsElement>('.wizard details')).every(category => category.open)).toBe(true);
   });
   it('zet navigatiefocus meteen en verplaatst die niet opnieuw bij tekstwijzigingen', () => {
     start();

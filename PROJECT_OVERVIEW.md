@@ -25,7 +25,7 @@ Leerkrachten die rapportcommentaren over leerlinggedrag schrijven.
 - Een actie ‘Volgende leerling’ wist alle invoer en tekstversies uit de actieve sessie.
 
 ## Eerstvolgende uitbreiding
-AI volgt direct na de werkende basis en wordt vanaf het begin als vervangbare tekstgenerator voorzien.
+AI sluit op de lokale basis aan als vervangbare tekstgenerator. Stap 4 genereert automatisch na geldige proefcode en Turnstile. Dezelfde inhoud opnieuw openen start geen extra aanvraag; handmatige tekst blijft beschermd. Gewijzigde bronnen geven bij eigen eindredactie een expliciet voorstel. Fouten vragen een bewuste nieuwe poging. De vorige tekstversie kan exact worden hersteld zonder nieuwe AI-aanvraag.
 - AI genereert tekst uit de geselecteerde bouwstenen, observaties, eigen aanvulling en groeizin.
 - Stap 4 krijgt suggestieknoppen zoals ‘Warmer’, ‘Directer’ en ‘Concreter’.
 - Een schuifbalk ‘Korter ↔ Langer’ past de lengte aan; herschrijven gebeurt na loslaten, niet tijdens elke verschuiving.
@@ -70,5 +70,5 @@ De webapp blijft op GitHub Pages, met een workflow die elke merge naar `main` au
 - GitHub-aanmelding werkt. Git gebruikt die aanmelding; de lokale commitidentiteit gebruikt het anonieme GitHub-mailadres.
 - De hoofdbranch is `main`; de werkmap was schoon vóór het toevoegen van dit document.
 - De lokale basisapp en automatische GitHub Pages-publicatie zijn gerealiseerd. Gecontroleerde ontwikkel-, test- en buildcommando's staan in AGENTS.md en README.
-- De AI-keuzes zijn bevestigd op 14 december 2026. De Cloudflare-server is op 15 december 2026 geconfigureerd en geactiveerd; echte begrensde aanvragen met fictieve observaties en inhoudelijke beoordeling zijn uitgevoerd. Zie `docs/ai-server.md` en `docs/ai-evaluatie.md`. De huidige gebruikersschermen doen nog geen AI-aanvragen; bediening en echte widget-gebruikersflow volgen in #11, herkenbare toon- en lengtebewerking in #12–#13.
+- De AI-keuzes zijn bevestigd op 14 december 2026. De Cloudflare-server is op 15 december 2026 geconfigureerd en geactiveerd; echte begrensde aanvragen met fictieve observaties en inhoudelijke beoordeling zijn uitgevoerd. Zie `docs/ai-server.md` en `docs/ai-evaluatie.md`. #11 sluit automatische generatie, proefcode en versieherstel aan; echte widgetverificatie volgt na publicatie. Herkenbare toon- en lengtebewerking volgt in #12–#13.
 - Dit overzicht is bevestigd door Karolien op 14 december 2026.

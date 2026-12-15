@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('werkpuntbasis volgt op de positieve observatie met exact kopieerbare alinea en bewust lege groei', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -19,9 +19,9 @@ test('werkpuntbasis volgt op de positieve observatie met exact kopieerbare aline
   await expect(page.getByText('Commentaar gekopieerd.', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(generated);
   await page.screenshot({ path: `test-results/sandwich-${test.info().project.name}.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Groeizin' })).toHaveValue('');
-  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await expect(page.getByRole('textbox')).toHaveValue('  Bij de opdracht:\nzelf een taak gekozen!  ');
 });
 
@@ -57,7 +57,7 @@ test('volledige commentaarflow behoudt eigen tekst en wist pas na bevestiging', 
   await page.getByRole('button', { name: 'Volgende leerling', exact: true }).click();
   await page.getByRole('button', { name: 'Verder bewerken' }).press('Enter');
   await expect(comment).toHaveValue('  Mijn eigen tekst.\nTweede regel.  ');
-  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await page.getByRole('textbox').fill('Een nieuwe groeizin.');
   await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page.getByRole('heading', { name: 'Commentaar', exact: true })).toBeFocused();
@@ -66,7 +66,7 @@ test('volledige commentaarflow behoudt eigen tekst en wist pas na bevestiging', 
   await expect(page.getByRole('heading', { name: 'Nieuw voorstel', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Eigen tekst behouden' }).press('Enter');
   await expect(page.getByRole('button', { name: 'Nieuw voorstel bekijken' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Vorige' }).click();
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await page.getByRole('textbox').fill('Nog een andere groeizin.');
   await page.getByRole('button', { name: 'Volgende' }).click();
   await page.getByRole('button', { name: 'Nieuw voorstel bekijken' }).click();
