@@ -65,3 +65,11 @@ De projectinstellingen staan in `.codex/config.toml`; uitleg en beperkingen in `
 - Installatie: `npm ci`. Ontwikkelen: `npm run dev`. Typecontrole: `npm run typecheck`. Componenttests zonder watchmodus: `npm test`. Browser installeren: `npx playwright install chromium`. Echte app controleren: `npm run test:e2e` (start zelf Vite). Productiebuild: `npm run build`. Gebouwde app bekijken: `npm run preview`.
 - Vitest met React Testing Library staat in `src/`; Playwright staat in `tests/` en controleert de productiebuild onder `/tools-gedrag/`. `npm run test:e2e` bouwt eerst en start zelf de previewserver. `.github/workflows/checks.yml` voert de controles uit bij pull requests en pushes naar `main`, en publiceert alleen geslaagde builds van `main` naar GitHub Pages.
 - De startpagina importeert beide Arcadia-logo's en Figtree uit lokale bestanden zodat Vite die in de build opneemt.
+
+### AI-server in voorbereiding (#10)
+
+- Servercode staat in `server/`, het gedeelde contract in `src/ai-contract.ts` en de asynchrone clientadapter in `src/ai-client.ts`. De huidige schermen gebruiken die adapter nog niet; #11 sluit de bediening aan. Lees `docs/ai-server.md` voor installatie en resterende liveverificatie.
+- Geverifieerde servercommando's: `npm run typecheck:server`, `npm run worker:build` (uitsluitend lokale dry-run), daarna `npm run test:server` (Miniflare met gesimuleerde externe diensten). `worker:dev` en `worker:deploy` zijn geconfigureerd, maar nog niet met echte accounts uitgevoerd.
+- `wrangler.jsonc` houdt AI standaard uitgeschakeld. `.github/workflows/ai-server.yml` publiceert uitsluitend handmatig vanaf main, na servercontroles en met beperkte deploymentsecrets. Geen echte provideroproepen in reguliere CI.
+- De server telt de volledige identieke modelinvoer via de officiële OpenAI-inputtokensroute en genereert alleen na een geldige telling binnen de afgesproken grens. `reasoning.effort:none`, geen tools, geen automatische retry. Een niet-ondersteunde telling blokkeert generatie.
+- Minuutlimieten met netwerkhashes bestaan alleen in tijdelijk objectgeheugen. Persistente opslag bevat alleen globale periodetellers en tijdelijke lease-ID's. Cloudflare-platformback-ups kunnen technische records langer bewaren dan de logische verwijdertermijn; nooit feedbackinhoud daarin opnemen. Zie de opslagtoelichting in `docs/ai-server.md`.
