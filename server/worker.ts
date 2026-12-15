@@ -1,5 +1,5 @@
 import { AiError, type AiErrorCode } from '../src/ai-contract';
-import { validateInput, providerInput } from './content';
+import { validateInput, providerInput, checkGeneratedContent, completeParagraph } from './content';
 import { checkToken, equal, hash, hmac, issueToken } from './security';
 export { BudgetGuard } from './guard';
 
@@ -89,7 +89,8 @@ export function createWorker(fetcher: typeof fetch = fetch) {
             .filter(item => item.type === 'message' && item.role === 'assistant')
             .flatMap(item => item.content ?? []).filter(item => item.type === 'output_text').map(item => item.text ?? '').join(' ').replace(/\s+/gu, ' ').trim();
           if (!text || text.length > 6000 || /[<>]|^\s*[-*#]/u.test(text)) throw new AiError('provider');
-          return reply({ text });
+          checkGeneratedContent(text, input);
+          return reply({ text: completeParagraph(text, input) });
         } catch (error) {
           if (signal.aborted || (error instanceof Error && error.name === 'TimeoutError')) throw new AiError('timeout');
           throw error;

@@ -70,5 +70,5 @@ De webapp blijft op GitHub Pages, met een workflow die elke merge naar `main` au
 - GitHub-aanmelding werkt. Git gebruikt die aanmelding; de lokale commitidentiteit gebruikt het anonieme GitHub-mailadres.
 - De hoofdbranch is `main`; de werkmap was schoon vóór het toevoegen van dit document.
 - De lokale basisapp en automatische GitHub Pages-publicatie zijn gerealiseerd. Gecontroleerde ontwikkel-, test- en buildcommando's staan in AGENTS.md en README.
-- De AI-keuzes voor de persoonlijke proef zijn bevestigd op 14 december 2026; uitvoering en echte modelevaluatie volgen in #10–#13. Er zijn nog geen AI-resources of betaalde verzoeken geactiveerd.
+- De AI-keuzes zijn bevestigd op 14 december 2026. De Cloudflare-server is op 15 december 2026 geconfigureerd en geactiveerd; echte begrensde aanvragen met fictieve observaties en inhoudelijke beoordeling zijn uitgevoerd. Zie `docs/ai-server.md` en `docs/ai-evaluatie.md`. De huidige gebruikersschermen doen nog geen AI-aanvragen; bediening en echte widget-gebruikersflow volgen in #11, herkenbare toon- en lengtebewerking in #12–#13.
 - Dit overzicht is bevestigd door Karolien op 14 december 2026.

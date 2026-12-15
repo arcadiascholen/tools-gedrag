@@ -3,7 +3,7 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { BudgetGuard } from './guard';
 import { createWorker, type Env } from './worker';
 import { hash, issueToken } from './security';
-import { instructions, providerInput, validateInput } from './content';
+import { instructions, providerInput, validateInput, checkGeneratedContent, completeParagraph } from './content';
 
 const origin = 'https://arcadiascholen.github.io';
 const secret = 'a-test-secret-longer-than-thirty-two-characters';
@@ -30,7 +30,7 @@ beforeAll(async () => {
       generationCalls++;
       if (mode === 'timeout') throw new DOMException('timeout', 'TimeoutError');
       if (mode === 'error') return new Response('provider body must not leak', { status: 500 });
-      return Response.json({ status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: mode === 'empty' ? '' : 'Je luistert naar anderen.\n\nWacht met praten tot de uitleg afgerond is.' }] }] });
+      return Response.json({ status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: mode === 'empty' ? '' : 'Je gaat respectvol om met anderen.\n\nTijdens de uitleg praat je met klasgenoten.' }] }] });
     },
     }],
   }));
@@ -52,7 +52,7 @@ describe('echte Worker-runtime met SQLite-budget en providerstub', () => {
     mode = 'ok'; requests = [];
     const response = await post('/generate', input);
     expect(response.status).toBe(200);
-    expect(await response.text()).toBe(JSON.stringify({ text: 'Je luistert naar anderen. Wacht met praten tot de uitleg afgerond is.' }));
+    expect(await response.text()).toBe(JSON.stringify({ text: 'Je gaat respectvol om met anderen. Tijdens de uitleg praat je met klasgenoten.' }));
     const calls = requests.filter(r => r.url.includes('api.openai.com'));
     expect(calls).toHaveLength(2);
     expect(calls[0].body.input).toEqual(calls[1].body.input);
@@ -127,6 +127,24 @@ describe('echte Worker-runtime met SQLite-budget en providerstub', () => {
   });
 });
 describe('promptcontract', () => {
+  it('geeft alleen werkpunten een feitloze ondersteunende opening zonder nieuw groeidoel', () => {
+    const request = validateInput({ ...input, basisId: 'basis-onrust' });
+    const text = 'Je onderbreekt soms het lesverloop.';
+    expect(completeParagraph(text, request)).toBe(`Je kunt stap voor stap aan je gedrag werken. ${text}`);
+    expect(completeParagraph(completeParagraph(text, request), request)).toBe(completeParagraph(text, request));
+    expect(completeParagraph(text, { ...request, observationIds: ['obs-helpen'] })).toBe(text);
+    expect(completeParagraph(text, { ...request, operation: 'rewrite', currentText: text })).toBe(text);
+  });
+  it('weigert weggelaten eigen voorval of gekozen groei en ongevraagd nieuw advies', () => {
+    const base = validateInput(input);
+    expect(() => checkGeneratedContent('Je werkt goed. Blijf je inzetten.', base)).toThrow();
+    expect(() => checkGeneratedContent('Je werkt goed.', { ...base, example: 'Bij de opdracht: zelf een taak gekozen!' })).toThrow();
+    expect(() => checkGeneratedContent('Je werkt goed.', { ...base, growth: 'Wacht met praten.' })).toThrow();
+    expect(() => checkGeneratedContent('Je werkt goed. Bij de opdracht: zelf een taak gekozen!', { ...base, example: 'Bij de opdracht:\nzelf een taak gekozen!' })).not.toThrow();
+    expect(() => checkGeneratedContent('Je werkt goed. Wacht met praten.', { ...base, growth: 'Wacht met praten.' })).not.toThrow();
+    expect(() => checkGeneratedContent('Je praat waardoor je uitleg mist.', base)).toThrow();
+    expect(() => checkGeneratedContent('Je onderbreekt de les door met anderen te praten.', base)).toThrow();
+  });
   it('behoudt actuele tekst en lege groei voor elke toon en lengterichting', () => {
     for (const tone of ['coachend', 'warmer', 'directer']) for (const length of [-2, -1, 0, 1, 2]) {
       const request = validateInput({ ...input, operation: 'rewrite', currentText: 'Eigen tekst met nuance.', tone, length, referenceWords: 90 });

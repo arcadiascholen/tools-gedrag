@@ -1,7 +1,7 @@
 # AI-server: installatie en verificatie
 
 ## Stand van uitvoering (#10)
-Servercode, asynchrone clientadapter, lokale Cloudflare-tests en een deploymentworkflow zijn voorbereid. De huidige schermen gebruiken alleen de lokale generator; de AI-knop volgt in #11. Karolien heeft op 15 december 2026 een Cloudflare-account gekoppeld. De server is met `AI_ENABLED=false` gepubliceerd op `https://gedragapp-ai.gedragapp.workers.dev` (versie `3d783caa-3c87-4045-a107-cb59ad745101`). Er is geen betaalde OpenAI-aanvraag gedaan. OpenAI-project/facturatie, Turnstile en servergeheimen moeten nog worden ingesteld. Een echte modelaanroep en inhoudelijke beoordeling van echte uitvoer ontbreken nog; issue #10 blijft open. De eerste publieke controle gaf direct na het aanmaken van het workers.dev-adres een TLS-fout; bereikbaarheid moet na propagatie opnieuw worden bevestigd.
+De server is op 15 december 2026 geconfigureerd en geactiveerd op `https://gedragapp-ai.gedragapp.workers.dev`. OpenAI-project/facturatie en alle vier servergeheimen zijn ingesteld; de API-sleutel is niet uitgelezen. Turnstile is aangemaakt voor `arcadiascholen.github.io`, publieke sitekey `0x4AAAAAAGwfb_GpE9zMXcrZ`. De eerste DNS/TLS-propagatie is voorbij; HTTPS werkt. Echte begrensde aanvragen met uitsluitend fictieve observaties geven HTTP 200 en rapporttekst terug. De huidige schermen gebruiken nog de lokale generator: de AI-knop en volledige browserflow met proefcode en Turnstile volgen in #11. De livegeneratietest gebruikte een kortlevend door de beheerder ondertekend token, niet een omzeilde of nagebootste Turnstile-oplossing. Server-side sessiecontrole is met stubs getest; de echte widget-gebruikersflow is nog niet doorlopen.
 
 ## Accounts en configuratie
 1. Maak een gratis [Cloudflare-account](https://dash.cloudflare.com/sign-up) en een persoonlijk [OpenAI API-project](https://platform.openai.com/) met facturatie aan. Stel de afgesproken limieten uit `ai-keuzes.md` in. Een ChatGPT-abonnement betaalt geen API-aanvragen. Deel geen sleutels in chat of GitHub.
@@ -16,9 +16,9 @@ npx wrangler secret put ACCESS_CODE_HASH
 npx wrangler secret put TOKEN_SECRET
 ```
 
-5. Publiceer met `npm run worker:deploy`. De bronconfiguratie `wrangler.jsonc` houdt AI standaard uit (`AI_ENABLED=false`). Activeer pas na volledige configuratie en een gecontroleerde proef; leg die wijziging in de bronconfiguratie vast. Reguliere deployment mag geen dashboardinstelling ongemerkt terugzetten.
+5. Publiceer met `npm run worker:deploy`. De huidige bronconfiguratie `wrangler.jsonc` bevat `AI_ENABLED=true` voor de geconfigureerde proefserver. Zet dit op `false` om AI uit te schakelen, of bij een nieuwe installatie vóór configuratie. Zonder volledige geheimen faalt de server ook gesloten. Reguliere deployment gebruikt deze bronconfiguratie en mag geen dashboardinstelling ongemerkt terugzetten.
 6. Alternatief: stel GitHub Environment `ai-proef` in met main als enige deploymentbranch en beperkte secrets `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID`. Start ‘AI-server publiceren’ handmatig op main. Provider-/toegangsgeheimen blijven Cloudflare-secrets. Pull requests krijgen geen deploymentgeheimen.
-7. Controleer echte Turnstile, code, sessietoken en één generatie met fictieve observaties. Beoordeel daarna `coachende-voorbeeldset.md`, inclusief toon en lengte. Leg de echte resultaten vast in #10. Stubtests bewijzen geen modelkwaliteit.
+7. De echte servergeneratie en de vaste voorbeeldset zijn beoordeeld; zie `ai-evaluatie.md`. Controleer in #11 de echte widget, proefcode en sessieflow vanuit de browser zodra de bediening bestaat. Stubtests bewijzen geen modelkwaliteit en de kleine gecontroleerde set garandeert geen foutloze toekomstige uitvoer.
 
 Lokale geheimen uitsluitend in `.dev.vars` (genegeerd door Git); `.dev.vars.example` bevat lege waarden. Endpoint-URL en Turnstile-sitekey mogen later publiek in de frontend, API- en deploymenttokens nooit.
 
@@ -50,6 +50,8 @@ Origincontrole én proefcode/token; Turnstile controleert hostname en actie. COR
 De globale SQLite-bewaker reserveert atomair elke poging: hoogstens 5.000 per maand, 500 per dag UTC en vier actieve leases. Eén poging reserveert conservatief 0,001 USD, ook bij fouten. Leases vervallen na 60 seconden; bekende voltooide aanvragen geven die eerder vrij. Lokale abort garandeert niet dat providerwerk onmiddellijk stopt; onzekere reserveringen worden niet terugbetaald.
 
 De officiële `/v1/responses/input_tokens`-route telt de identieke volledige modelinvoer. Alleen een geldige telling van maximaal 2.000 tokens staat generatie toe: `gpt-6-luna`, Standard, `store:false`, `reasoning.effort:none`, maximaal 1.000 uitvoertokens. Beide providerstappen delen 25 seconden. Geen streaming, tools, gesprekken, automatische retries of dure fallback. Ontbrekende ondersteuning voor de telling blokkeert generatie; die moet bij de echte aansluiting worden bevestigd.
+
+De echte invoertelling en generatie zijn bevestigd. Extra conservatieve tekstcontroles weigeren bij eerste generatie het weglaten van het letterlijke eigen voorbeeld of de gekozen groeizin, en herkenbaar nieuw advies bij bewust lege groei. Ongefundeerde oorzaak-gevolgmarkeringen worden beperkt geweigerd. Alleen werkpunten krijgen een vaste ondersteunende opening zonder feitelijke lof. Deze controles zijn heuristieken, geen volledige semantische verificatie; de leerkracht blijft eindredacteur. Bij geweigerde uitvoer volgt geen automatische betaalde herhaling.
 
 Geen feedbackinhoud, bouwsteenkeuzes of geheimen in opslag/caches/logs. De database bevat uitsluitend periodetellers en tijdelijke lease-ID's; alarmen ruimen verstreken records op. Cloudflare biedt daarnaast platformherstel/back-ups (PITR tot 30 dagen): logisch verwijderen van technische records is geen garantie op onmiddellijke verwijdering uit die back-ups. Netwerkhashes gaan niet naar de database. Turnstile ontvangt geen feedbacktekst.
 

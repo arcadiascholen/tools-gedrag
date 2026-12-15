@@ -6,7 +6,7 @@
   "workers_dev": true,
   "observability": { "enabled": false },
   "vars": {
-    "AI_ENABLED": "false",
+    "AI_ENABLED": "true",
     "ALLOWED_ORIGIN": "https://arcadiascholen.github.io",
     "TURNSTILE_HOSTNAME": "arcadiascholen.github.io"
   },

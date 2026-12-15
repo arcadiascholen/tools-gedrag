@@ -21,7 +21,7 @@ jobs:
       - run: npm run typecheck:server
       - run: npm run worker:build
       - run: npm run test:server
-      - name: Server publiceren (blijft uitgeschakeld tot configuratie compleet is)
+      - name: Server publiceren volgens de vastgelegde bronconfiguratie
         run: npm run worker:deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
