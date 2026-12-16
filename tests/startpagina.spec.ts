@@ -1,7 +1,7 @@
-import { test, expect } from './fixtures';
+import { test, expect, openApp, unlock, AI_TEXT } from './fixtures';
 
 test('alle observatiedomeinen openen en bewaren alleen binnen dezelfde leerling de inklapkeuze', async ({ page }) => {
-  await page.goto('./');
+  await openApp(page);
   const start = async () => {
     await page.getByRole('radio', { name: /^Respect / }).check();
     await page.getByRole('button', { name: 'Volgende' }).click();
@@ -51,6 +51,7 @@ test('alle observatiedomeinen openen en bewaren alleen binnen dezelfde leerling 
   await expectAllOpen();
   await summary.press('Enter');
   await page.reload();
+  await unlock(page);
   await start();
   await expectAllOpen();
   await page.getByRole('radio', { name: 'Werkpunten', exact: true }).check();
@@ -62,7 +63,7 @@ test('basis en observaties werken met toetsenbord en tijdelijk geheugen', async 
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-  await page.goto('./');
+  await openApp(page);
   await expect(page.getByRole('listitem')).toHaveCount(4);
   await page.getByText('Positief', { exact: true }).press('Enter');
   await page.getByRole('button', { name: 'Volgende' }).click();
@@ -98,6 +99,7 @@ test('basis en observaties werken met toetsenbord en tijdelijk geheugen', async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `test-results/basis-${test.info().project.name}.png`, fullPage: true });
   await page.reload();
+  await unlock(page);
   await expect(basis).not.toBeChecked();
   await basis.check(); await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page.getByRole('textbox')).toHaveValue('');

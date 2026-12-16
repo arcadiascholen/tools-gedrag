@@ -1,176 +1,118 @@
+import { test, expect, openApp, unlock, AI_TEXT } from './fixtures';
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
-
 const endpoint = 'https://gedragapp-ai.gedragapp.workers.dev';
-async function openComment(page: Page) {
+async function toComment(page: Page) {
+  await page.getByRole('radio', { name: /^Meer inzet / }).check();
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+  await page.getByRole('checkbox', { name: /^Vlot samenwerken / }).check();
+  await page.getByRole('textbox').fill('Bij het groepswerk zelf een taak opgenomen.');
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+  await expect(page.getByText(/In de volgende stap schrijft AI/)).toBeVisible();
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+}
+test('toegang vooraf, automatisch één AI-tekst en precies drie knoppen in stap 4', async ({ page }) => {
+  const calls: Record<string, unknown>[] = [];
+  await page.route(endpoint + '/generate', route => { calls.push(route.request().postDataJSON()); return route.fulfill({ json: { text: AI_TEXT } }); });
   await page.goto('./');
-  await page.getByRole('radio', { name: /^Respect / }).check();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await page.getByRole('button', { name: 'Overslaan' }).click();
-  await expect(page.getByText(/In de volgende stap maakt AI automatisch/)).toBeVisible();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-}
-async function authorize(page: Page) {
-  await page.route(`${endpoint}/session`, route => route.fulfill({ json: { token: 'test-session' } }));
-  await page.getByLabel('Proefcode', { exact: true }).fill('test-code');
-  await page.getByRole('button', { name: 'AI-toegang openen' }).click();
-}
-
-test('automatische AI, heropenen, nieuwe keuzes, exact herstel, kopiëren en reset', async ({ page }) => {
-  let count = 0;
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.route(`${endpoint}/generate`, route => { count++; return route.fulfill({ json: { text: `Je luistert respectvol. Voorstel ${count}.` } }); });
-  await openComment(page);
-  const field = page.getByRole('textbox', { name: 'Rapportcommentaar' });
-  const local = await field.inputValue();
-  expect(count).toBe(0);
-  await authorize(page);
-  await expect(field).toHaveValue('Je luistert respectvol. Voorstel 1.');
-  await expect(page.getByRole('button', { name: 'Genereer met AI' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await expect(field).toHaveValue('Je luistert respectvol. Voorstel 1.');
-  expect(count).toBe(1);
-  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
-  await page.getByLabel('Groeizin', { exact: true }).fill('Luister verder.');
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await expect(field).toHaveValue('Je luistert respectvol. Voorstel 2.');
-  await page.getByRole('button', { name: 'Kopieer commentaar' }).click();
-  await expect(page.getByText('Commentaar gekopieerd.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Vorige versie herstellen' }).click();
-  await expect(field).toHaveValue('Je luistert respectvol. Voorstel 1.');
-  await expect(page.getByText('Commentaar gekopieerd.', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Kopieer commentaar' }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Je luistert respectvol. Voorstel 1.');
-  expect(count).toBe(2);
-  await page.getByRole('button', { name: 'Volgende leerling' }).click();
-  await page.getByRole('radio', { name: /^Respect / }).check();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await page.getByRole('button', { name: 'Overslaan' }).click();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await expect(field).toHaveValue('Je luistert respectvol. Voorstel 3.');
-  await page.getByRole('button', { name: 'Vorige versie herstellen' }).click();
-  await expect(field).toHaveValue(local);
-  await page.reload();
-  await page.getByRole('radio', { name: /^Respect / }).check();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await page.getByRole('button', { name: 'Overslaan' }).click();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await expect(page.getByLabel('Proefcode', { exact: true })).toHaveValue('');
-  await expect(page.getByRole('button', { name: 'Vorige versie herstellen' })).toBeDisabled();
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
-  expect(count).toBe(3);
-});
-
-test('eigen eindredactie vraagt expliciet voorstel en herstelt letterlijk', async ({ page }) => {
-  const requests: Record<string, unknown>[] = [];
-  await page.route(`${endpoint}/generate`, route => { requests.push(route.request().postDataJSON()); return route.fulfill({ json: { text: `Nieuw AI-voorstel ${requests.length}.` } }); });
-  await openComment(page); await authorize(page);
+  await expect(page.getByRole('heading', { name: 'Welkom bij de proefversie' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Voortgang' })).toHaveCount(0);
+  expect(calls).toHaveLength(0);
+  await unlock(page);
+  await toComment(page);
   const field = page.getByLabel('Rapportcommentaar', { exact: true });
-  await expect(field).toHaveValue('Nieuw AI-voorstel 1.');
-  const own = '  Mijn eigen tekst.\nTweede regel.  ';
-  await field.fill(own);
+  await expect(field).toHaveValue(AI_TEXT);
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toMatchObject({ basisId: 'basis-meer-inzet', observationIds: ['obs-samenwerken'], example: 'Bij het groepswerk zelf een taak opgenomen.', operation: 'generate', tone: 'coachend', length: 0 });
+  await expect(page.locator('.wizard').getByRole('button')).toHaveText(['Kopiëren', 'Vorige', 'Volgende leerling']);
+  await expect(page.getByLabel('Toegangscode', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/Lokaal voorstel|Vorige versie|Nieuw voorstel bekijken|Warmer|Directer/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
+  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
+  await expect(field).toHaveValue(AI_TEXT);
+  expect(calls).toHaveLength(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: `test-results/eenvoudige-ai-${test.info().project.name}.png`, fullPage: true });
+});
+test('laadtoestand toont nooit lokaal samengeplakte zinnen', async ({ page }) => {
+  let finish!: () => void;
+  await page.route(endpoint + '/generate', async route => { await new Promise<void>(resolve => { finish = resolve; }); await route.fulfill({ json: { text: AI_TEXT } }).catch(() => {}); });
+  await openApp(page); await toComment(page);
+  await expect(page.getByText('Je commentaar wordt geschreven…', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Rapportcommentaar', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Kopiëren', exact: true })).toBeDisabled();
+  finish();
+  await expect(page.getByLabel('Rapportcommentaar', { exact: true })).toHaveValue(AI_TEXT);
+});
+test('gewijzigde bronnen genereren opnieuw, eigen eindredactie blijft letterlijk behouden', async ({ page }) => {
+  let count = 0;
+  await page.route(endpoint + '/generate', route => { count++; return route.fulfill({ json: { text: 'AI-tekst ' + count } }); });
+  await openApp(page); await toComment(page);
+  const field = page.getByLabel('Rapportcommentaar', { exact: true });
+  await expect(field).toHaveValue('AI-tekst 1');
   await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await page.getByLabel('Groeizin', { exact: true }).fill('Een aangepaste groei.');
   await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await expect(field).toHaveValue(own);
-  expect(requests).toHaveLength(1);
-  await page.getByRole('button', { name: 'Nieuw voorstel bekijken' }).click();
-  await expect(page.getByRole('heading', { name: 'Nieuw voorstel', exact: true })).toBeVisible();
-  await expect(field).toHaveValue(own);
-  expect(requests[1]).toMatchObject({ operation: 'rewrite', currentText: own, growth: 'Een aangepaste groei.' });
-  await page.getByRole('button', { name: 'Nieuw voorstel overnemen' }).click();
-  await expect(field).toHaveValue('Nieuw AI-voorstel 2.');
-  await page.getByRole('button', { name: 'Vorige versie herstellen' }).click();
-  await expect(field).toHaveValue(own);
-  await page.getByRole('button', { name: 'Eigen tekst behouden' }).click();
+  await expect(field).toHaveValue('AI-tekst 2');
+  const own = '  Mijn eigen tekst.\nTweede regel.  ';
+  await field.fill(own);
   await page.getByRole('button', { name: 'Vorige', exact: true }).click();
+  await page.getByLabel('Groeizin', { exact: true }).fill('Nog een andere groei.');
   await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  expect(requests).toHaveLength(2);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: `test-results/ai-eindredactie-${test.info().project.name}.png`, fullPage: true });
+  await expect(field).toHaveValue(own);
+  await expect(page.getByText(/Je eigen tekst is behouden/)).toBeVisible();
+  expect(count).toBe(2);
+  await expect(page.locator('.wizard').getByRole('button')).toHaveCount(3);
 });
-
-for (const error of ['provider', 'timeout', 'limit', 'unauthorized']) test(`${error}: lokaal blijft bruikbaar zonder automatische herhaling`, async ({ page }) => {
+for (const error of ['provider', 'timeout', 'limit']) test(`${error} geeft alleen expliciet opnieuw proberen en geen verborgen terugval`, async ({ page }) => {
   let count = 0;
-  await page.route(`${endpoint}/generate`, route => { count++; return route.fulfill(count === 1 ? { status: error === 'unauthorized' ? 401 : 503, json: { error } } : { json: { text: 'Geslaagd na bewuste nieuwe poging.' } }); });
-  await openComment(page);
+  await page.route(endpoint + '/generate', route => { count++; return route.fulfill(count === 1 ? { status: 503, json: { error } } : { json: { text: AI_TEXT } }); });
+  await openApp(page); await toComment(page);
   const field = page.getByLabel('Rapportcommentaar', { exact: true });
-  const local = await field.inputValue();
-  await authorize(page);
   await expect(page.getByRole('button', { name: 'Opnieuw proberen' })).toBeVisible();
-  await expect(field).toHaveValue(local);
+  await expect(field).toHaveValue('');
   await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await page.getByRole('button', { name: 'Volgende', exact: true }).click();
   expect(count).toBe(1);
-  if (error === 'unauthorized') await authorize(page);
-  else await page.getByRole('button', { name: 'Opnieuw proberen' }).dblclick();
-  await expect(field).toHaveValue('Geslaagd na bewuste nieuwe poging.');
+  await page.getByRole('button', { name: 'Opnieuw proberen' }).dblclick();
+  await expect(field).toHaveValue(AI_TEXT);
   expect(count).toBe(2);
 });
-
-test('typen tijdens laden negeert het late antwoord', async ({ page }) => {
+for (const action of ['typen', 'terug', 'reset']) test(`laat antwoord na ${action} wordt genegeerd`, async ({ page }) => {
   let finish!: () => void;
   let count = 0;
-  await page.route(`${endpoint}/generate`, async route => { count++; await new Promise<void>(resolve => { finish = resolve; }); await route.fulfill({ json: { text: 'Dit oude antwoord mag niet worden toegepast.' } }).catch(() => {}); });
-  await openComment(page); await authorize(page);
-  await expect(page.getByText(/AI schrijft je commentaar/)).toBeVisible();
-  const field = page.getByLabel('Rapportcommentaar', { exact: true });
-  await field.fill('Mijn nieuwe tekst.');
+  await page.route(endpoint + '/generate', async route => { count++; await new Promise<void>(resolve => { finish = resolve; }); await route.fulfill({ json: { text: AI_TEXT } }).catch(() => {}); });
+  await openApp(page); await toComment(page);
+  await expect(page.getByText('Je commentaar wordt geschreven…', { exact: true })).toBeVisible();
+  if (action === 'typen') await page.getByLabel('Rapportcommentaar', { exact: true }).fill('Eigen tekst tijdens laden.');
+  if (action === 'terug') await page.getByRole('button', { name: 'Vorige', exact: true }).click();
+  if (action === 'reset') await page.getByRole('button', { name: 'Volgende leerling', exact: true }).click();
   finish();
-  await expect(field).toHaveValue('Mijn nieuwe tekst.');
-  await page.getByRole('button', { name: 'Vorige', exact: true }).click();
-  await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-  await expect(field).toHaveValue('Mijn nieuwe tekst.');
+  if (action === 'typen') await expect(page.getByLabel('Rapportcommentaar', { exact: true })).toHaveValue('Eigen tekst tijdens laden.');
+  else await expect(page.getByRole('heading', { name: action === 'terug' ? 'Groei' : 'Basis', exact: true })).toBeVisible();
   expect(count).toBe(1);
 });
-
-for (const action of ['terug', 'keuzes', 'reset']) test(`laat antwoord na ${action} wordt genegeerd`, async ({ page }) => {
-  let finish!: () => void;
+test('verlopen toegang wordt vóór de stappen heropend met behoud van invoer', async ({ page }) => {
   let count = 0;
-  await page.route(`${endpoint}/generate`, async route => { count++; await new Promise<void>(resolve => { finish = resolve; }); await route.fulfill({ json: { text: 'Achterhaalde tekst.' } }).catch(() => {}); });
-  await openComment(page); await authorize(page);
-  await expect(page.getByText(/AI schrijft je commentaar/)).toBeVisible();
-  const field = page.getByLabel('Rapportcommentaar', { exact: true });
-  const original = await field.inputValue();
-  if (action === 'reset') {
-    await page.getByRole('button', { name: 'Volgende leerling' }).click();
-    await page.getByRole('button', { name: 'Alles wissen' }).click();
-  } else {
-    await page.getByRole('button', { name: 'Vorige', exact: true }).click();
-    if (action === 'keuzes') await page.getByLabel('Groeizin', { exact: true }).fill('Nieuwe groei.');
-  }
-  finish();
-  await expect(page.getByRole('heading', { name: action === 'reset' ? 'Basis' : 'Groei', exact: true })).toBeVisible();
-  await expect(page.getByText('Achterhaalde tekst.', { exact: true })).toHaveCount(0);
-  if (action === 'terug') {
-    await page.getByRole('button', { name: 'Volgende', exact: true }).click();
-    await expect(field).toHaveValue(original);
-    await expect(page.getByRole('button', { name: 'Opnieuw proberen' })).toBeVisible();
-  }
-  expect(count).toBe(1);
+  await page.route(endpoint + '/generate', route => { count++; return route.fulfill(count === 1 ? { status: 401, json: { error: 'unauthorized' } } : { json: { text: AI_TEXT } }); });
+  await openApp(page); await toComment(page);
+  await expect(page.getByLabel('Toegangscode', { exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Voortgang' })).toHaveCount(0);
+  await page.getByLabel('Toegangscode', { exact: true }).fill('test-access');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByLabel('Rapportcommentaar', { exact: true })).toHaveValue(AI_TEXT);
+  expect(count).toBe(2);
 });
-
-test('onjuiste proefcode geeft geen generatie en botcontrole kan opnieuw laden', async ({ page }) => {
-  let generations = 0;
-  await page.route(`${endpoint}/generate`, route => { generations++; return route.fulfill({ json: { text: 'Onverwacht.' } }); });
-  await page.route(`${endpoint}/session`, route => route.fulfill({ status: 401, json: { error: 'unauthorized' } }));
-  await openComment(page);
-  await page.getByLabel('Proefcode', { exact: true }).fill('onjuiste-code');
-  await page.getByRole('button', { name: 'AI-toegang openen' }).click();
-  await expect(page.getByText(/De proefcode of botcontrole is niet geldig/)).toBeVisible();
-  expect(generations).toBe(0);
-  await page.getByRole('button', { name: 'Botcontrole opnieuw laden' }).click();
-  await authorize(page);
-  await expect(page.getByLabel('Rapportcommentaar', { exact: true })).toHaveValue('Onverwacht.');
-  expect(generations).toBe(1);
-});
-
-test('onbereikbare botcontrole laat lokale tekst bewerken en kopiëren', async ({ page }) => {
+test('onjuiste toegang en onbereikbare botcontrole starten geen generatie', async ({ page }) => {
+  let count = 0;
+  await page.route(endpoint + '/generate', route => { count++; return route.fulfill({ json: { text: AI_TEXT } }); });
+  await page.route(endpoint + '/session', route => route.fulfill({ status: 401, json: { error: 'unauthorized' } }));
+  await page.goto('./');
+  await page.getByLabel('Toegangscode', { exact: true }).fill('onjuiste-code');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByText(/De toegangscode of botcontrole is niet geldig/)).toBeVisible();
+  expect(count).toBe(0);
   await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js**', route => route.abort());
-  await openComment(page);
+  await page.reload();
   await expect(page.getByText(/De botcontrole kon niet laden/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'AI-toegang openen' })).toBeDisabled();
-  await page.getByLabel('Rapportcommentaar', { exact: true }).fill('Eigen lokale tekst.');
-  await expect(page.getByRole('button', { name: 'Kopieer commentaar' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeDisabled();
 });

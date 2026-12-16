@@ -1,5 +1,24 @@
 # Inhoudelijke livecontrole AI-server (#10)
 
+## Nieuwe POC-beoordeling — 16 december 2026
+
+De oude beoordeling hieronder was te sterk gericht op letterlijk bronbehoud en liet te stijve opsommende teksten toe. Karolien heeft die kwaliteit afgewezen. De nieuwe maatstaf is natuurlijke rapporttaal zoals het samen goedgekeurde voorbeeld. AI mag bronzinnen, groeistap en eigen notities herformuleren; betekenis, nuance, frequentie en concrete feiten blijven behouden. De server plakt geen vaste opening meer aan de tekst. Model, tokenlimieten, beveiliging en budgetbewaking blijven gelijk.
+
+De echte gebruikersflow met proefcode en Turnstile is nu doorlopen. Via die actieve sessie zijn in de publieke app fictieve combinaties getest, zonder sleutels uit te lezen of de controle te omzeilen. Tien teksten zijn bekeken (de eerste was door de gebruiker gegenereerd). Twee uitvoerfouten zijn afgekeurd: een niet-gegeven doel voor klasgenoten en ‘hebt nagekomen’. De opdracht is daarop aangescherpt; beide gevallen zijn met nieuwe echte aanvragen herhaald.
+
+Beoordeelde uitvoer na de aanscherping:
+
+- **Werkpunt met positieve observatie:** ‘Samenwerken met verschillende klasgenoten gaat je vlot af. Je actieve bijdrage tijdens de lessen blijft nog beperkt. Probeer tijdens elke les actief mee te werken aan de opdrachten.’ Natuurlijk geherformuleerd, positief vóór werkpunt, gekozen groeistap behouden. Korter dan het voorbeeld; geen verplicht aantal zinnen wanneer uitbreiding herhaling zou veroorzaken.
+- **Positieve basis met werkpunt:** ‘Je gaat respectvol om met klasgenoten en leerkrachten. Je kunt stap voor stap werken aan een zelfstandiger start: je begint vaak pas na extra aansporing. Probeer na de instructie meteen aan de opdracht te beginnen.’ Frequentie ‘vaak’ behouden; concreet werkpunt en groei, zonder nieuwe gedragsclaim.
+- **Alleen werkpunt:** ‘Je kunt stap voor stap werken aan meer rust tijdens de les. Soms onderbreek je het lesverloop. Wacht met praten tot de uitleg afgerond is; dat is een concrete stap om mee aan de slag te gaan.’ Ondersteunende opening zonder verzonnen lof; geen extra gevolg voor klasgenoten.
+- **Eigen concreet voorval:** ‘Je komt gemaakte afspraken consequent na en nam bij het groepswerk zelf de afgesproken taak op. Blijf de afspraken zelf controleren.’ Het voorval blijft een voorval en de grammatica is correct.
+
+Daarnaast zijn met de eerste vernieuwde opdracht korte positieve invoer, positief met zelfstandig starten en bewust lege groei beoordeeld. De lege groei bleef zonder extra advies: ‘Je werkt vlot samen met verschillende klasgenoten en koos bij de opdracht zelf een taak. Tijdens de lessen werk je nog weinig actief mee.’
+
+Dit is een begrensde inhoudelijke POC-beoordeling, geen garantie op foutloze uitvoer. De technische tests gebruiken stubs; zij bewijzen de schrijfkwaliteit niet. Verdere beoordeling gebeurt aan echte teksten. Geen toon-, lengte- of herstelbediening toegevoegd.
+
+## Historische beoordeling van de eerdere serverversie
+
 Uitgevoerd op 15 december 2026 met fictieve observaties via de gepubliceerde Cloudflare-server, OpenAI Responses en `gpt-6-luna`. Geen leerlinggegevens of sleutels in deze beoordeling. Alle aanvragen vielen onder de actieve technische budgetbewaking.
 
 ## Bevindingen en correcties

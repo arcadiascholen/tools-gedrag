@@ -25,6 +25,8 @@ Leerkrachten die rapportcommentaren over leerlinggedrag schrijven.
 - Een actie ‘Volgende leerling’ wist alle invoer en tekstversies uit de actieve sessie.
 
 ## Eerstvolgende uitbreiding
+
+**Bijgestelde POC-afspraak (15–16 december 2026):** eerst echte AI-uitvoer beoordelen tegen het goedgekeurde voorbeeld. Stap 4 toont automatisch één bewerkbaar AI-commentaar, met alleen Kopiëren, Vorige en Volgende leerling. Tijdens laden een korte melding; bij fout alleen Opnieuw proberen, zonder lokale samenvoegtekst als resultaat. Toegang tot de proef vooraf buiten de vier stappen. Eigen eindredactie blijft behouden bij teruggaan en nieuwe bronnen, met een beknopte melding. Toon, lengte, herstel en voorstelkeuzebediening hieronder zijn voorlopig geparkeerd. AI mag bronnen en groei natuurlijk herformuleren met behoud van betekenis; letterlijk bronzinnen kopiëren is geen eis voor AI-uitvoer.
 AI sluit op de lokale basis aan als vervangbare tekstgenerator. Stap 4 genereert automatisch na geldige proefcode en Turnstile. Dezelfde inhoud opnieuw openen start geen extra aanvraag; handmatige tekst blijft beschermd. Gewijzigde bronnen geven bij eigen eindredactie een expliciet voorstel. Fouten vragen een bewuste nieuwe poging. De vorige tekstversie kan exact worden hersteld zonder nieuwe AI-aanvraag.
 - AI genereert tekst uit de geselecteerde bouwstenen, observaties, eigen aanvulling en groeizin.
 - Stap 4 krijgt suggestieknoppen zoals ‘Warmer’, ‘Directer’ en ‘Concreter’.

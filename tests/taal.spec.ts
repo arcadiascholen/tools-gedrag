@@ -1,7 +1,7 @@
-import { test, expect } from './fixtures';
+import { test, expect, openApp, unlock, AI_TEXT } from './fixtures';
 
 test('toont derde-persoonskeuzes en behoudt jij-vorm en eigen tekst tot in het rapport', async ({ page }) => {
-  await page.goto('./');
+  await openApp(page);
   const quiet = page.getByRole('radio', { name: 'Rustige houding — Is rustig tijdens de les en neemt nog weinig actief deel.', exact: true });
   await expect(quiet.locator('..')).toContainText('Is rustig tijdens de les en neemt nog weinig actief deel.');
   await quiet.scrollIntoViewIfNeeded();
@@ -21,7 +21,7 @@ test('toont derde-persoonskeuzes en behoudt jij-vorm en eigen tekst tot in het r
   await page.getByRole('textbox', { name: 'Groeizin' }).fill('Hebt aandacht, en probeer nog is.');
   await page.getByRole('button', { name: 'Volgende', exact: true }).click();
   const report = page.getByRole('textbox', { name: 'Rapportcommentaar' });
-  await expect(report).toHaveValue('Je hebt je werk georganiseerd en bent voorbereid op de les. Je bent rustig tijdens de les en neemt nog weinig actief deel. Bent rustig, me boek licht klaar. Hebt aandacht, en probeer nog is.');
+  await expect(report).toHaveValue(AI_TEXT);
   await report.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/taal-rapport-${test.info().project.name}.png` });
   await report.fill('Bent rustig. Mijn eigen rapporttekst.');

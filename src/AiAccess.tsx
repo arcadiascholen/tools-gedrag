@@ -41,10 +41,10 @@ export function AiAccess({ onAuthorized }: { onAuthorized(token: string): void }
       const id = api.render(container.current, { sitekey: AI_SITEKEY, action: 'gedragapp-login', size: 'flexible',
         callback: token => { if (active) { setVerification(token); setError(''); } },
         'expired-callback': () => { if (active) setVerification(''); },
-        'error-callback': () => { if (active) { setVerification(''); setError('De botcontrole lukt niet. Je kunt het lokale voorstel gebruiken of de controle opnieuw laden.'); } },
+        'error-callback': () => { if (active) { setVerification(''); setError('De botcontrole lukt niet. Laad de controle opnieuw.'); } },
       });
       widget.current = { api, id };
-    }).catch(() => { if (active) setError('De botcontrole kon niet laden. Je kunt het lokale voorstel blijven gebruiken.'); });
+    }).catch(() => { if (active) setError('De botcontrole kon niet laden. Laad de controle opnieuw.'); });
     return () => { active = false; if (widget.current) { widget.current.api.remove(widget.current.id); widget.current = null; } };
   }, [reload]);
   useEffect(() => () => request.current?.abort(), []);
@@ -58,20 +58,20 @@ export function AiAccess({ onAuthorized }: { onAuthorized(token: string): void }
       if (!abort.signal.aborted) { setCode(''); onAuthorized(token); }
     } catch (reason) {
       if (!abort.signal.aborted) {
-        setError(reason instanceof AiError && reason.code === 'unauthorized' ? 'De proefcode of botcontrole is niet geldig. Controleer je code en probeer opnieuw.' : 'AI-toegang is nu niet beschikbaar. Je lokale tekst blijft behouden.');
+        setError(reason instanceof AiError && reason.code === 'unauthorized' ? 'De toegangscode of botcontrole is niet geldig. Controleer je code en probeer opnieuw.' : 'De toegang is nu niet beschikbaar. Probeer het later opnieuw. Je invoer blijft behouden.');
         setVerification('');
         if (widget.current) widget.current.api.reset(widget.current.id);
       }
     } finally { if (!abort.signal.aborted) setBusy(false); }
   }
   return <section className="ai-access" aria-labelledby="ai-access-title">
-    <h3 id="ai-access-title">AI voor de proefgroep</h3>
-    <p>Vul je proefcode in voor automatische AI-tekst. Zonder code kun je het lokale voorstel hieronder bewerken en kopiëren.</p>
+    <h2 id="ai-access-title">Welkom bij de proefversie</h2>
+    <p>Open de app met je toegangscode. Daarna schrijf je in vier stappen je rapportcommentaar.</p>
     <form onSubmit={submit}>
-      <label htmlFor="ai-code">Proefcode</label>
+      <label htmlFor="ai-code">Toegangscode</label>
       <input id="ai-code" type="password" autoComplete="off" value={code} onChange={event => setCode(event.target.value)} disabled={busy} />
       <div ref={container} className="turnstile-widget" aria-label="Botcontrole" />
-      <button type="submit" disabled={busy || !verification || !code.trim()}>{busy ? 'Toegang controleren…' : 'AI-toegang openen'}</button>
+      <button type="submit" disabled={busy || !verification || !code.trim()}>{busy ? 'Toegang controleren…' : 'Start'}</button>
     </form>
     <p role="status">{error}</p>
     {error && <button type="button" disabled={busy} onClick={() => { setError(''); setVerification(''); setReload(value => value + 1); }}>Botcontrole opnieuw laden</button>}
