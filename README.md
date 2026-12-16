@@ -2,7 +2,7 @@
 
 ## Automatisch AI-commentaar
 
-Stap 4 genereert automatisch met AI zodra je proefcode en de echte Turnstilecontrole toegang geven. Je hoeft geen aparte genereerknop te gebruiken. De toegang blijft maximaal één uur in paginageheugen. Zonder toegang blijft het lokale voorstel bruikbaar. Zie [de installatiehandleiding](docs/ai-server.md), [de inhoudelijke beoordeling](docs/ai-evaluatie.md) en [de bevestigde AI-keuzes](docs/ai-keuzes.md).
+Open de proefversie vooraf met de toegangscode en echte Turnstilecontrole. Daarna doorloop je vier stappen. Stap 4 schrijft automatisch één AI-commentaar dat je rechtstreeks kunt aanpassen. Onder de tekst staan alleen Kopiëren, Vorige en Volgende leerling. De toegang blijft maximaal één uur in paginageheugen. Zie [de installatiehandleiding](docs/ai-server.md), [de echte schrijfproeven](docs/ai-evaluatie.md) en [de bevestigde AI-keuzes](docs/ai-keuzes.md).
 
 Een Nederlandstalige webapp voor concrete, respectvolle en ontwikkelingsgerichte rapportcommentaren over gedrag, met vier interactieve stappen en eigen eindredactie door de leerkracht.
 
@@ -25,15 +25,15 @@ De CI in `.github/workflows/checks.yml` installeert schoon, controleert types, v
 
 ## Commentaar maken
 
-Doorloop Basis, Observaties (maximaal twee, optioneel met eigen voorbeeld), Groei en Commentaar. De lokale generator gebruikt je keuzes en neemt je eigen aanvulling letterlijk over. Met AI-toegang wordt dit voorstel automatisch herschreven tot een coachende alinea. Bekende overlap en mogelijke botsingen krijgen een melding. Dit is geen volledige inhoudscontrole: lees ook AI-uitvoer zelf na.
+Doorloop Basis, Observaties (maximaal twee, optioneel met eigen voorbeeld), Groei en Commentaar. AI formuleert je bronnen als één natuurlijke, coachende alinea. Groeistap en eigen notities mogen worden herformuleerd met behoud van betekenis, nuance en frequentie. Mogelijke botsingen krijgen een korte melding. Lees elke AI-tekst zelf na.
 
-Je kunt de eindtekst bewerken. Teruggaan behoudt eigen tekst; gewijzigde keuzes bieden een nieuw voorstel dat je expliciet kunt bekijken, overnemen of afwijzen met ‘Eigen tekst behouden’. ‘Kopieer commentaar’ kopieert de actuele gewone tekst voor je rapport of Smartschool. Bij geweigerde klembordtoegang selecteert de app de tekst voor handmatig kopiëren.
+Je kunt de eindtekst rechtstreeks bewerken. Teruggaan behoudt eigen tekst. Bij gewijzigde bronnen blijft eigen eindredactie staan met een korte melding om de tekst na te kijken. Kopiëren neemt de actuele gewone tekst exact over voor je rapport of Smartschool. Bij geweigerde klembordtoegang selecteert de app de tekst voor handmatig kopiëren.
 
-Dezelfde inhoud opnieuw openen start geen extra AI-aanvraag. Nieuwe bronkeuzes geven alleen automatisch een nieuw voorstel als de eindtekst niet handmatig is aangepast. Een fout bewaart de tekst en biedt ‘Opnieuw proberen’, zonder automatische herhaling. ‘Lokaal voorstel gebruiken’ blijft beschikbaar. ‘Vorige versie herstellen’ haalt exact de tekst vóór de laatste succesvolle vervanging terug en start zelf geen aanvraag. Een laat antwoord na typen, teruggaan of reset wordt genegeerd.
+Dezelfde inhoud opnieuw openen start geen extra AI-aanvraag. Nieuwe bronkeuzes geven alleen automatisch een nieuw voorstel als de eindtekst niet handmatig is aangepast. Tijdens laden verschijnt ‘Je commentaar wordt geschreven…’. Bij een fout blijft bestaande tekst staan en verschijnt Opnieuw proberen, zonder automatische herhaling. De app toont geen lokaal samengeplakte bouwstenen als eindresultaat. Een laat antwoord na typen, teruggaan of reset wordt genegeerd. Toon-, lengte-, herstel- en voorstelkeuzebediening zijn geparkeerd voor deze POC.
 
 Invoer, versies en het tijdelijke toegangstoken staan alleen in het paginageheugen. Herladen of afsluiten wist ze. ‘Volgende leerling’ wist keuzes, teksten en versies; bij een niet-gekopieerde tekst vraagt de app eerst bevestiging. De AI-toegang blijft binnen dezelfde pagina geldig voor een volgende leerling. Geen localStorage, sessionStorage of leerlingdatabase.
 
-Vóór stap 4 staat de uitleg over externe verwerking: met actieve toegang gaan keuzes, eigen aanvulling en groei via Cloudflare naar OpenAI; bij expliciet herschrijven gaat ook de actuele eindtekst mee. De app bewaart geen feedback op de server. Technische tellers bewaken het gebruik. OpenAI kan inhoud tijdelijk bewaren voor misbruikcontrole; dit is geen nulbewaringsgarantie. Gebruik geen namen of herkenbare leerlinggegevens. Gewone tests simuleren externe diensten en veroorzaken geen AI-kosten.
+Vóór stap 4 staat de uitleg over externe verwerking: keuzes, eigen aanvulling en groei gaan via Cloudflare naar OpenAI. De app bewaart geen feedback op de server. Technische tellers bewaken het gebruik. OpenAI kan inhoud tijdelijk bewaren voor misbruikcontrole; dit is geen nulbewaringsgarantie. Gebruik geen namen of herkenbare leerlinggegevens. Gewone tests simuleren externe diensten en veroorzaken geen AI-kosten.
 
 ## Automatisch online
 

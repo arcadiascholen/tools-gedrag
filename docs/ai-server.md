@@ -18,7 +18,7 @@ npx wrangler secret put TOKEN_SECRET
 
 5. Publiceer met `npm run worker:deploy`. De huidige bronconfiguratie `wrangler.jsonc` bevat `AI_ENABLED=true` voor de geconfigureerde proefserver. Zet dit op `false` om AI uit te schakelen, of bij een nieuwe installatie vóór configuratie. Zonder volledige geheimen faalt de server ook gesloten. Reguliere deployment gebruikt deze bronconfiguratie en mag geen dashboardinstelling ongemerkt terugzetten.
 6. Alternatief: stel GitHub Environment `ai-proef` in met main als enige deploymentbranch en beperkte secrets `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID`. Start ‘AI-server publiceren’ handmatig op main. Provider-/toegangsgeheimen blijven Cloudflare-secrets. Pull requests krijgen geen deploymentgeheimen.
-7. De echte servergeneratie en de vaste voorbeeldset zijn beoordeeld; zie `ai-evaluatie.md`. Controleer in #11 de echte widget, proefcode en sessieflow vanuit de browser zodra de bediening bestaat. Stubtests bewijzen geen modelkwaliteit en de kleine gecontroleerde set garandeert geen foutloze toekomstige uitvoer.
+7. De echte servergeneratie en voorbeeldset zijn beoordeeld; zie `ai-evaluatie.md`, inclusief de herbeoordeling van 16 december. De echte proefcode-/Turnstileflow is doorlopen. Stubtests bewijzen geen modelkwaliteit en de kleine gecontroleerde set garandeert geen foutloze toekomstige uitvoer.
 
 Lokale geheimen uitsluitend in `.dev.vars` (genegeerd door Git); `.dev.vars.example` bevat lege waarden. Endpoint-URL en Turnstile-sitekey mogen later publiek in de frontend, API- en deploymenttokens nooit.
 
@@ -42,7 +42,7 @@ npm run test:e2e
 - `POST /session`: `{ code, turnstileToken }`; na controle volgt een ondertekend token voor één uur.
 - `POST /generate`: Bearer-token met `AiRequest` uit `src/ai-contract.ts`. De server haalt bouwsteentekst zelf op via ID's. Geen vrije systeeminstructies of client-modelkeuze. Bij herschrijven is `currentText` verplicht; toon, lengte en optioneel `referenceWords` volgen de gedeelde contracten.
 - Uitvoer `{ text }` is gewone tekst in één alinea. Behoud de lokale inhoudswaarschuwingen en eindredactie. Render nooit HTML uit AI-uitvoer.
-- Foutcodes: `invalid_input`, `unauthorized`, `unavailable`, `limit`, `timeout`, `provider`. Geen ruwe providerfouten. De UI houdt bij fouten de tekst intact en biedt de lokale terugval.
+- Foutcodes: `invalid_input`, `unauthorized`, `unavailable`, `limit`, `timeout`, `provider`. Geen ruwe providerfouten. De UI houdt bestaande tekst intact en biedt Opnieuw proberen, zonder lokale samenvoegtekst als resultaat. De toegang staat vóór de vier stappen.
 
 ## Kosten, bescherming en bewaring
 Origincontrole én proefcode/token; Turnstile controleert hostname en actie. CORS alleen is geen beveiliging. Minuutlimieten gebruiken dagelijks HMAC-gehashte netwerkidentificatie alleen in tijdelijk objectgeheugen. Een herstart kan deze aanvullende limiter resetten; de persistente globale limieten blijven gelden.
@@ -51,7 +51,7 @@ De globale SQLite-bewaker reserveert atomair elke poging: hoogstens 5.000 per ma
 
 De officiële `/v1/responses/input_tokens`-route telt de identieke volledige modelinvoer. Alleen een geldige telling van maximaal 2.000 tokens staat generatie toe: `gpt-6-luna`, Standard, `store:false`, `reasoning.effort:none`, maximaal 1.000 uitvoertokens. Beide providerstappen delen 25 seconden. Geen streaming, tools, gesprekken, automatische retries of dure fallback. Ontbrekende ondersteuning voor de telling blokkeert generatie; die moet bij de echte aansluiting worden bevestigd.
 
-De echte invoertelling en generatie zijn bevestigd. Extra conservatieve tekstcontroles weigeren bij eerste generatie het weglaten van het letterlijke eigen voorbeeld of de gekozen groeizin, en herkenbaar nieuw advies bij bewust lege groei. Ongefundeerde oorzaak-gevolgmarkeringen worden beperkt geweigerd. Alleen werkpunten krijgen een vaste ondersteunende opening zonder feitelijke lof. Deze controles zijn heuristieken, geen volledige semantische verificatie; de leerkracht blijft eindredacteur. Bij geweigerde uitvoer volgt geen automatische betaalde herhaling.
+De echte invoertelling en generatie zijn bevestigd. De POC-opdracht laat bronnen natuurlijk herformuleren, met behoud van betekenis, nuance en frequentie. Letterlijke matching van voorbeeld/groeizin en het aanplakken van een vaste opening zijn verwijderd: die maakten de tekst te stijf. De hele alinea komt van AI. Beperkte controles weigeren herkenbaar nieuw advies bij lege groei en ongefundeerde oorzaak-gevolgmarkeringen. Zij zijn geen volledige semantische verificatie; echte schrijfproeven en eindredactie blijven nodig. Bij geweigerde uitvoer volgt geen automatische betaalde herhaling.
 
 Geen feedbackinhoud, bouwsteenkeuzes of geheimen in opslag/caches/logs. De database bevat uitsluitend periodetellers en tijdelijke lease-ID's; alarmen ruimen verstreken records op. Cloudflare biedt daarnaast platformherstel/back-ups (PITR tot 30 dagen): logisch verwijderen van technische records is geen garantie op onmiddellijke verwijdering uit die back-ups. Netwerkhashes gaan niet naar de database. Turnstile ontvangt geen feedbacktekst.
 

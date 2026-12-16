@@ -1,6 +1,13 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
+
+vi.mock('./AiAccess', () => ({ AiAccess: ({ onAuthorized }: { onAuthorized(token: string): void }) => {
+  useEffect(() => onAuthorized('test-token'), []);
+  return null;
+} }));
+vi.mock('./ai-client', () => ({ createAiClient: () => ({ generate: async (input: { growth: string }) => ({ text: `AI-commentaar. ${input.growth}` }) }) }));
 
 function start() { render(<App />); fireEvent.click(screen.getByRole('radio', { name: /^Respect / })); fireEvent.click(screen.getByRole('button', { name: 'Volgende' })); }
 describe('Feedback invoeren', () => {
@@ -112,21 +119,21 @@ describe('Feedback invoeren', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
     expect(screen.getByRole('textbox')).toHaveValue('');
   });
-  it('actualiseert onbewerkt commentaar en behoudt een bewust leeggemaakte eindtekst', () => {
+  it('actualiseert onbewerkt AI-commentaar en behoudt een bewust leeggemaakte eindtekst', async () => {
     start(); fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
-    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten. Blijf respectvol luisteren en reageren.');
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('AI-commentaar. Blijf respectvol luisteren en reageren.'));
     fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Een eigen groeizin.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
-    expect(screen.getByRole('textbox')).toHaveValue('Je gaat respectvol om met klasgenoten en leerkrachten. Een eigen groeizin.');
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('AI-commentaar. Een eigen groeizin.'));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
-    expect(screen.getByRole('button', { name: 'Kopieer commentaar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Kopiëren' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Andere groei.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
     expect(screen.getByRole('textbox')).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'Nieuw voorstel bekijken' })).toBeVisible();
+    expect(screen.getByText(/Je keuzes zijn gewijzigd. Je eigen tekst is behouden/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Volgende leerling' }));
     expect(screen.getByRole('heading', { name: 'Basis' })).toBeVisible();
   });
@@ -137,7 +144,7 @@ describe('Feedback invoeren', () => {
     start(); fireEvent.click(screen.getByRole('button', { name: 'Overslaan' }));
     fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Oude tekst' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Kopieer commentaar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kopiëren' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Nieuwe tekst' } });
     await act(async () => finish());
     expect(writeText).toHaveBeenCalledWith('Oude tekst');

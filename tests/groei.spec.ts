@@ -1,7 +1,7 @@
-import { test, expect } from './fixtures';
+import { test, expect, openApp, unlock, AI_TEXT } from './fixtures';
 
 test('groeizin aanpassen, keuzes wijzigen, herstellen en overslaan', async ({ page }) => {
-  await page.goto('./');
+  await openApp(page);
   await page.getByRole('radio', { name: /^Respect / }).check();
   await page.getByRole('button', { name: 'Volgende' }).click();
   await page.getByRole('button', { name: 'Overslaan' }).click();
@@ -28,6 +28,7 @@ test('groeizin aanpassen, keuzes wijzigen, herstellen en overslaan', async ({ pa
   await page.getByRole('button', { name: 'Vorige', exact: true }).click();
   await expect(growth).toHaveValue('');
   await page.reload();
+  await unlock(page);
   await page.getByRole('radio', { name: /^Respect / }).check();
   await page.getByRole('button', { name: 'Volgende' }).click();
   await page.getByRole('button', { name: 'Overslaan' }).click();
