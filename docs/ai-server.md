@@ -1,5 +1,7 @@
 # AI-server: installatie en verificatie
 
+**Actuele status — 16 december 2026:** echte proefcode-/Turnstiletoegang en echte generatie vanuit de publieke app zijn bevestigd. De schrijfopdracht is inhoudelijk opnieuw beoordeeld; zie `ai-evaluatie.md`. In de eenvoudige POC staat toegang vóór de vier stappen en toont stap 4 alleen het AI-resultaat met Kopiëren, Vorige en Volgende leerling. Eerdere beschrijvingen van herstelbediening en nog te verifiëren widgetflow hieronder betreffen de vorige versie.
+
 ## Stand van uitvoering (#10)
 De server is op 15 december 2026 geconfigureerd en geactiveerd op `https://gedragapp-ai.gedragapp.workers.dev`. OpenAI-project/facturatie en alle vier servergeheimen zijn ingesteld; de API-sleutel is niet uitgelezen. Turnstile is aangemaakt voor `arcadiascholen.github.io`, publieke sitekey `0x4AAAAAAGwfb_GpE9zMXcrZ`. HTTPS en echte begrensde aanvragen met uitsluitend fictieve observaties zijn bevestigd. #11 sluit stap 4 aan met automatische generatie, proefcode, widget en versieherstel. De servergeneratietest gebruikte een kortlevend door de beheerder ondertekend token. Reguliere browsercontroles gebruiken stubs; de echte widget-gebruikersflow moet na publicatie afzonderlijk worden bevestigd.
 
